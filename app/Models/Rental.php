@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\RentalStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,6 +28,7 @@ class Rental extends Model
             'rented_at' => 'datetime',
             'overdue_at' => 'datetime',
             'returned_at' => 'datetime',
+            'rental_status' => RentalStatus::class,
         ];
     }
 

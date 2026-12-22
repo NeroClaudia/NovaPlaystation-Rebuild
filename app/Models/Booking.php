@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FulfillmentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,6 +26,7 @@ class Booking extends Model
             'completed_at' => 'datetime',
             'created_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'fulfillment_status' => FulfillmentStatus::class,
         ];
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\IdentityDocumentType;
+use App\Enums\IdentityStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -24,6 +26,8 @@ class UserIdentity extends Model
     {
         return [
             'identity_verified_at' => 'datetime',
+            'identity_doc_type' => IdentityDocumentType::class,
+            'identity_status' => IdentityStatus::class,
         ];
     }
 

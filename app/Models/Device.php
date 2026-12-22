@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DeviceStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +25,7 @@ class Device extends Model
     {
         return [
             'price_per_day' => 'decimal:2',
+            'status' => DeviceStatus::class,
         ];
     }
 

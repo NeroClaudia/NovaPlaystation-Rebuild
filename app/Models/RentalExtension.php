@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ExtensionStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -25,6 +26,7 @@ class RentalExtension extends Model
             'extra_days' => 'integer',
             'created_at' => 'datetime',
             'reviewed_at' => 'datetime',
+            'status' => ExtensionStatus::class,
         ];
     }
 
