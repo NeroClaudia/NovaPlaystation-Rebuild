@@ -47,11 +47,11 @@ return new class extends Migration
         if (DB::getDriverName() === 'pgsql') {
             DB::statement(<<<'SQL'
                 ALTER TABLE users
-                ADD CONSTRAINT IF EXISTS chk_users_role,
+                DROP CONSTRAINT IF EXISTS chk_users_role,
                 DROP CONSTRAINT IF EXISTS chk_users_staff_username,
                 DROP COLUMN IF EXISTS user_id,
                 DROP COLUMN IF EXISTS full_name,
-                DROP COLUMN IF EXISTS password_hash,
+                DROP COLUMN IF EXISTS password_hash
             SQL);
         }
 
