@@ -7,6 +7,8 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -46,5 +48,35 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    public function identity(): HasOne
+    {
+        return $this->hasOne(UserIdentity::class, 'user_id', 'id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'customer_id', 'id');
+    }
+
+    public function handledBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'staff_id', 'id');
+    }
+
+    public function verifiedIdentities(): HasMany
+    {
+        return $this->hasMany(UserIdentity::class, 'identity_verified_by', 'id');
+    }
+
+    public function processedRefunds(): HasMany
+    {
+        return $this->hasMany(Refund::class, 'refunded_by', 'id');
+    }
+
+    public function reviewedExtensions(): HasMany
+    {
+        return $this->hasMany(RentalExtension::class, 'reviewed_by', 'id');
     }
 }
