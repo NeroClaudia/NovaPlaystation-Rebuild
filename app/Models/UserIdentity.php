@@ -13,7 +13,7 @@ class UserIdentity extends Model
 
     public $timestamps = false;
 
-    public $fillable = [
+    protected $fillable = [
         'identity_doc_type',
         'identity_doc_url',
     ];
