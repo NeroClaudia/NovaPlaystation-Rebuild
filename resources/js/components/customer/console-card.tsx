@@ -7,14 +7,25 @@ type ConsoleCardProps = {
         description: string;
         games: string[];
     };
+    startingPrice: string | null;
+    availableUnits: number | null;
     index: number;
     total: number;
 };
+
+const rupiah = new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+});
 
 const features = ['2 Controller', 'Kabel HDMI', 'Koleksi Game'];
 
 export default function ConsoleCard({
     consoleItem,
+    startingPrice,
+    availableUnits,
     index,
     total,
 }: ConsoleCardProps) {
@@ -50,6 +61,30 @@ export default function ConsoleCard({
                 <h3 className="text-2xl font-semibold tracking-tight">
                     {consoleItem.name}
                 </h3>
+
+                {availableUnits !== null && (
+                    <div
+                        className={`mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${
+                            availableUnits === 0
+                                ? 'bg-neutral-100 text-neutral-500'
+                                : 'bg-black text-white'
+                        }`}
+                    >
+                        <span className="size-1.5 rounded-full bg-current" />
+
+                        {availableUnits === 0
+                            ? 'Tidak tersedia pada jadwal ini'
+                            : `${availableUnits} unit tersedia`}
+                    </div>
+                )}
+
+                {availableUnits !== 0 && (
+                    <p className="mt-3 text-lg font-semibold">
+                        {startingPrice === null
+                            ? 'Harga belum tersedia'
+                            : `Mulai ${rupiah.format(Number(startingPrice))} / hari`}
+                    </p>
+                )}
 
                 <p className="mt-3 text-sm leading-6 text-neutral-500">
                     {consoleItem.description}

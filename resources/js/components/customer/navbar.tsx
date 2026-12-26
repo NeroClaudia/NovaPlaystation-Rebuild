@@ -3,14 +3,27 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { dashboard, home, login, register } from '@/routes';
 
-const navigation = [
-    { label: 'Beranda', href: `${home().url}#home` },
-    { label: 'Konsol', href: `${home().url}#consoles` },
-    { label: 'Cara Sewa', href: `${home().url}#how-it-works` },
-];
-
 export default function Navbar() {
     const { auth } = usePage().props;
+    const { component } = usePage();
+
+    const homeUrl = component === 'welcome' ? '' : home().url;
+
+    const navigation = [
+        {
+            label: 'Beranda',
+            href: `${homeUrl}#home`,
+        },
+        {
+            label: 'Konsol',
+            href: `${homeUrl}#consoles`,
+        },
+        {
+            label: 'Cara Sewa',
+            href: `${homeUrl}#how-it-works`,
+        },
+    ];
+
     const [menuOpen, setMenuOpen] = useState(false);
     const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -71,7 +84,7 @@ export default function Navbar() {
         <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
             <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 lg:px-12">
                 <a
-                    href={`${home().url}#home`}
+                    href={`${homeUrl}#home`}
                     onClick={() => setMenuOpen(false)}
                     className="text-2xl font-bold tracking-tighter"
                 >

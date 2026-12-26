@@ -1,12 +1,12 @@
 import { Head } from '@inertiajs/react';
 import Benefits from '@/components/customer/benefits';
-import Consoles from '@/components/customer/consoles';
+import Consoles, { type CatalogProps } from '@/components/customer/consoles';
 import Hero from '@/components/customer/hero';
 import HowItWorks from '@/components/customer/how-it-works';
 import ScrollReveal from '@/components/customer/scroll-reveal';
 import CustomerLayout from '@/layouts/customer-layout';
 
-export default function Welcome() {
+export default function Welcome(props: CatalogProps) {
     return (
         <CustomerLayout>
             <Head title="Sewa PlayStation di Malang" />
@@ -18,7 +18,7 @@ export default function Welcome() {
             </ScrollReveal>
 
             <ScrollReveal>
-                <Consoles />
+                <Consoles {...props} />
             </ScrollReveal>
 
             <ScrollReveal>
