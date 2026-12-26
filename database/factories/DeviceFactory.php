@@ -15,6 +15,7 @@ class DeviceFactory extends Factory
 
     public function definition(): array
     {
+        /** @var 'PS3'|'PS4' $category */
         $category = fake()->randomElement([
             'PS3',
             'PS4',

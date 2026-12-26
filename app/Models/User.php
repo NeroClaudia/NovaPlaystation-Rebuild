@@ -52,31 +52,37 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
+    /** @return HasOne<UserIdentity, $this> */
     public function identity(): HasOne
     {
         return $this->hasOne(UserIdentity::class, 'user_id', 'id');
     }
 
+    /** @return HasMany<Booking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'customer_id', 'id');
     }
 
+    /** @return HasMany<Booking, $this> */
     public function handledBookings(): HasMany
     {
         return $this->hasMany(Booking::class, 'staff_id', 'id');
     }
 
+    /** @return HasMany<UserIdentity, $this> */
     public function verifiedIdentities(): HasMany
     {
         return $this->hasMany(UserIdentity::class, 'identity_verified_by', 'id');
     }
 
+    /** @return HasMany<Refund, $this> */
     public function processedRefunds(): HasMany
     {
         return $this->hasMany(Refund::class, 'refunded_by', 'id');
     }
 
+    /** @return HasMany<RentalExtension, $this> */
     public function reviewedExtensions(): HasMany
     {
         return $this->hasMany(RentalExtension::class, 'reviewed_by', 'id');

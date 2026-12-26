@@ -17,6 +17,7 @@ class DeviceCategory extends Model
 
     protected $fillable = ['category'];
 
+    /** @return HasMany<Device, $this> */
     public function devices(): HasMany
     {
         return $this->hasMany(Device::class, 'category', 'category');

@@ -23,6 +23,7 @@ class LateFee extends Model
         ];
     }
 
+    /** @return BelongsTo<Rental, $this> */
     public function rental(): BelongsTo
     {
         return $this->belongsTo(Rental::class, 'rental_id', 'rental_id');

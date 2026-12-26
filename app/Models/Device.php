@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $device_id
+ * @property string $device_name
+ * @property string $category
+ * @property string $serial_number
+ * @property string $price_per_day
+ * @property DeviceStatus $status
+ */
 class Device extends Model
 {
     /** @use HasFactory<DeviceFactory> */
@@ -34,11 +42,13 @@ class Device extends Model
         ];
     }
 
+    /** @return BelongsTo<DeviceCategory, $this> */
     public function deviceCategory(): BelongsTo
     {
         return $this->belongsTo(DeviceCategory::class, 'category', 'category');
     }
 
+    /** @return HasMany<Rental, $this> */
     public function rentals(): HasMany
     {
         return $this->hasMany(Rental::class, 'device_id', 'device_id');
