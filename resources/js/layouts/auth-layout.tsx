@@ -57,7 +57,10 @@ export default function AuthLayout(props: AuthLayoutProps) {
                     </Link>
                 </header>
 
-                <div className="mx-auto my-auto w-full max-w-md py-10">
+                <div
+                    key={component}
+                    className="novaps-auth-enter mx-auto my-auto w-full max-w-md py-10"
+                >
                     <h1 className="text-4xl font-semibold tracking-tighter sm:text-5xl">
                         {props.title}
                     </h1>
