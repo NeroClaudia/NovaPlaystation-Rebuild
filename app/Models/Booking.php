@@ -30,26 +30,31 @@ class Booking extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_id', 'id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function staff(): BelongsTo
     {
         return $this->belongsTo(User::class, 'staff_id', 'id');
     }
 
+    /** @return HasOne<Delivery, $this> */
     public function delivery(): HasOne
     {
         return $this->hasOne(Delivery::class, 'booking_id', 'booking_id');
     }
 
+    /** @return HasOne<Payment, $this> */
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class, 'booking_id', 'booking_id');
     }
 
+    /** @return HasMany<Rental, $this> */
     public function rentals(): HasMany
     {
         return $this->hasMany(Rental::class, 'booking_id', 'booking_id');

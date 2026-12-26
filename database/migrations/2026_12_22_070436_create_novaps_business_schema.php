@@ -34,7 +34,11 @@ return new class extends Migration
             throw new RuntimeException('File novaps_business.sql tidak ditemukan.');
         }
 
-        DB::unprepared(File::get($path));
+        $sql = File::get($path);
+
+        // SQL berasal dari file migration tetap dalam repository.
+        // @phpstan-ignore argument.type
+        DB::unprepared($sql);
     }
 
     public function down(): void

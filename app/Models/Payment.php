@@ -30,11 +30,13 @@ class Payment extends Model
         ];
     }
 
+    /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
     }
 
+    /** @return HasOne<Refund, $this> */
     public function refund(): HasOne
     {
         return $this->hasOne(Refund::class, 'payment_id', 'payment_id');

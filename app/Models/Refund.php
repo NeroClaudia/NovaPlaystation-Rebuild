@@ -29,11 +29,13 @@ class Refund extends Model
         ];
     }
 
+    /** @return BelongsTo<Payment, $this> */
     public function payment(): BelongsTo
     {
         return $this->belongsTo(Payment::class, 'payment_id', 'payment_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function processedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'refunded_by', 'id');
