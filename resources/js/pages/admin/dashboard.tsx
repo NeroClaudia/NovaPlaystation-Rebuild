@@ -10,9 +10,7 @@ export default function AdminDashboard() {
 
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div>
-                    <h1 className="text-2xl font-semibold">
-                        Admin Dashboard
-                    </h1>
+                    <h1 className="text-2xl font-semibold">Admin Dashboard</h1>
 
                     <p className="text-muted-foreground">
                         Welcome back, {auth.user.name}
@@ -20,9 +18,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="rounded-xl border p-6">
-                    <h2 className="mb-4 font-semibold">
-                        Account Information
-                    </h2>
+                    <h2 className="mb-4 font-semibold">Account Information</h2>
 
                     <div className="space-y-3 text-sm">
                         <p>Name: {auth.user.name}</p>
