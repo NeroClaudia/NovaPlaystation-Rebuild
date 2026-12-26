@@ -19,6 +19,7 @@ export default function Register({ passwordRules }: Props) {
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
                 disableWhileProcessing
+                noValidate
                 className="grid gap-5"
             >
                 {({ processing, errors }) => (

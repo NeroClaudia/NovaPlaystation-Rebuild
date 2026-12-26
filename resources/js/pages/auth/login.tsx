@@ -34,12 +34,15 @@ export default function Login({ status, canResetPassword }: Props) {
                     label="Masuk dengan kunci sandi"
                     loadingLabel="Memverifikasi…"
                     separator="atau gunakan email"
+                    errorLabel="Belum berhasil masuk dengan kunci sandi. Silahkan coba lagi."
                 />
             </div>
 
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
+                disableWhileProcessing
+                noValidate
                 className="grid gap-5"
             >
                 {({ processing, errors }) => (

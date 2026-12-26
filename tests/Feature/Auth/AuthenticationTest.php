@@ -89,4 +89,20 @@ class AuthenticationTest extends TestCase
 
         $response->assertTooManyRequests();
     }
+
+    public function test_invalid_login_message_is_in_indonesian(): void
+    {
+        app()->setLocale('id');
+
+        $user = User::factory()->create();
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'wrong-password',
+        ])->assertSessionHasErrors([
+            'email' => 'Email atau kata sandi salah.',
+        ]);
+
+        $this->assertGuest();
+    }
 }

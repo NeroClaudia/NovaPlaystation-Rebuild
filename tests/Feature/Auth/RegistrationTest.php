@@ -118,6 +118,37 @@ class RegistrationTest extends TestCase
         ]);
     }
 
+    public function test_registration_validation_messages_are_in_indonesian(): void
+    {
+        app()->setLocale('id');
+
+        $this->post(route('register.store'), [])
+            ->assertSessionHasErrors([
+                'name' => 'Nama lengkap wajib diisi.',
+                'email' => 'Email wajib diisi.',
+                'phone' => 'Nomor HP wajib diisi.',
+                'password' => 'Kata sandi wajib diisi.',
+            ]);
+
+        $this->assertGuest();
+    }
+
+    public function test_password_confirmation_message_is_in_indonesian(): void
+    {
+        app()->setLocale('id');
+
+        $data = $this->validPayload();
+
+        $data['password_confirmation'] = 'different-password';
+
+        $this->post(route('register.store'), $data)
+            ->assertSessionHasErrors([
+                'password' => 'Konfirmasi kata sandi tidak cocok.',
+            ]);
+
+        $this->assertGuest();
+    }
+
     /**
      * @return array<string, string>
      */
