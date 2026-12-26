@@ -19,6 +19,40 @@
             })();
         </script>
 
+        {{-- NovaPS - Homepage entrance animation --}}
+        <script>
+            (() => {
+                const key = 'novaps:home-intro';
+                const root = document.documentElement;
+
+                try {
+                    if (sessionStorage.getItem(key)) {
+                        return;
+                    }
+                } catch {
+                    return;
+                }
+
+                root.classList.add('novaps-intro');
+
+                document.addEventListener('animationend', function finish(event) {
+                    if (event.animationName !== 'novaps-fade-up') {
+                        return;
+                    }
+
+                    root.classList.remove('novaps-intro');
+
+                    document.removeEventListener('animationend', finish);
+
+                    try {
+                        sessionStorage.setItem(key, '1');
+                    } catch {
+                        // Penyimpanan browser tidak tersedia.
+                    }
+                });
+            })();
+        </script>
+
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
