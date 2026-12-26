@@ -30,7 +30,11 @@ const consoles = [
     },
 ];
 
-export default function Consoles() {
+export type CatalogProps = {
+    startingPrices: Partial<Record<string, string | null>>;
+};
+
+export default function Consoles({ startingPrices }: CatalogProps) {
     return (
         <section
             id="consoles"
@@ -55,6 +59,9 @@ export default function Consoles() {
                     <ConsoleCard
                         key={consoleItem.model}
                         consoleItem={consoleItem}
+                        startingPrice={
+                            startingPrices[consoleItem.model] ?? null
+                        }
                         index={index}
                         total={consoles.length}
                     />

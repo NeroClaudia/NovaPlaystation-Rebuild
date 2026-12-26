@@ -7,14 +7,23 @@ type ConsoleCardProps = {
         description: string;
         games: string[];
     };
+    startingPrice: string | null;
     index: number;
     total: number;
 };
+
+const rupiah = new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+});
 
 const features = ['2 Controller', 'Kabel HDMI', 'Koleksi Game'];
 
 export default function ConsoleCard({
     consoleItem,
+    startingPrice,
     index,
     total,
 }: ConsoleCardProps) {
@@ -50,6 +59,12 @@ export default function ConsoleCard({
                 <h3 className="text-2xl font-semibold tracking-tight">
                     {consoleItem.name}
                 </h3>
+
+                <p className="mt-3 text-lg font-semibold">
+                    {startingPrice === null
+                        ? 'Harga Belum Tersedia'
+                        : `Mulai ${rupiah.format(Number(startingPrice))} / hari`}
+                </p>
 
                 <p className="mt-3 text-sm leading-6 text-neutral-500">
                     {consoleItem.description}
