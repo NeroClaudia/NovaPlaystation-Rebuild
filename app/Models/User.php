@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -27,8 +30,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'phone', 'username', 'address'])]
+#[Hidden(['password', 'password_hash', 'recovery_pin_hash', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -45,6 +48,37 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'role' => UserRole::class,
         ];
+    }
+
+    public function identity(): HasOne
+    {
+        return $this->hasOne(UserIdentity::class, 'user_id', 'id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'customer_id', 'id');
+    }
+
+    public function handledBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'staff_id', 'id');
+    }
+
+    public function verifiedIdentities(): HasMany
+    {
+        return $this->hasMany(UserIdentity::class, 'identity_verified_by', 'id');
+    }
+
+    public function processedRefunds(): HasMany
+    {
+        return $this->hasMany(Refund::class, 'refunded_by', 'id');
+    }
+
+    public function reviewedExtensions(): HasMany
+    {
+        return $this->hasMany(RentalExtension::class, 'reviewed_by', 'id');
     }
 }
