@@ -4,7 +4,9 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -13,21 +15,49 @@ class CreateNewUser implements CreatesNewUsers
     use PasswordValidationRules, ProfileValidationRules;
 
     /**
-     * Validate and create a newly registered user.
+     * Validate and create a newly registered customer.
      *
-     * @param  array<string, string>  $input
+     * @param  array<string, mixed>  $input
      */
     public function create(array $input): User
     {
-        Validator::make($input, [
+        if (isset($input['phone']) && is_string($input['phone'])) {
+            $input['phone'] = PhoneNumber::normalize(
+                $input['phone']
+            );
+        }
+
+        $validated = Validator::make($input, [
             ...$this->profileRules(),
+
+            'phone' => $this->phoneRules(),
+
             'password' => $this->passwordRules(),
+
+            'role' => ['missing'],
+        ], [
+            'phone.required' => 'Nomor HP wajib diisi.',
+
+            'phone.regex' => 'Format nomor HP tidak valid.',
+
+            'phone.unique' => 'Nomor HP sudah terdaftar.',
+
+            'role.missing' => 'Role tidak dapat ditentukan saat registrasi.',
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
+        $user = new User;
+
+        $user->fill([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'password' => $validated['password'],
         ]);
+
+        $user->role = UserRole::Customer;
+
+        $user->save();
+
+        return $user;
     }
 }

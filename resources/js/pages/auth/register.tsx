@@ -59,6 +59,24 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-2">
+                                <Label htmlFor="phone">Phone number</Label>
+
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    name="phone"
+                                    required
+                                    tabIndex={3}
+                                    autoComplete="tel"
+                                    inputMode="tel"
+                                    placeholder="081234567890"
+                                    maxLength={25}
+                                />
+
+                                <InputError message={errors.phone} />
+                            </div>
+
+                            <div className="grid gap-2">
                                 <Label htmlFor="password">Password</Label>
                                 <PasswordInput
                                     id="password"

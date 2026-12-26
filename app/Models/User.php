@@ -29,6 +29,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property UserRole $role
+ * @property string|null $phone
+ * @property string|null $username
+ * @property string|null $address
  */
 #[Fillable(['name', 'email', 'password', 'phone', 'username', 'address'])]
 #[Hidden(['password', 'password_hash', 'recovery_pin_hash', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]

@@ -2,6 +2,10 @@ export type User = {
     id: number;
     name: string;
     email: string;
+    role: UserRole;
+    phone: string | null;
+    username: string | null;
+    address: string | null;
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
@@ -30,3 +34,5 @@ export type TwoFactorSetupData = {
 export type TwoFactorSecretKey = {
     secretKey: string;
 };
+
+export type UserRole = 'customer' | 'admin';
