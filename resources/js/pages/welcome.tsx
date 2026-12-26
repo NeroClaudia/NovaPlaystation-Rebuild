@@ -28,13 +28,13 @@ const benefits = [
     },
     {
         icon: Gamepad2,
-        title: 'Siap Dimainkan',
-        description: 'Lengkap dengan dua stik dan kabel HDMI',
+        title: 'Siap Main',
+        description: 'Lengkap dengan dua controller dan kabel HDMI',
     },
     {
         icon: QrCode,
-        title: 'Pembayaran Mudah',
-        description: 'Bayar dengan mudah dan praktis melalui QRIS',
+        title: 'Bayar dengan QRIS',
+        description: 'Scan kode QR dari aplikasi pembayaranmu.',
     },
 ];
 
@@ -43,7 +43,7 @@ const consoles = [
         name: 'PlayStation 3',
         model: 'PS3',
         description:
-            'Temukan kembali berbagai karya klasik dan nikmati game multiplayer favorit Anda.',
+            'Nostalgia bareng teman lewat FIFA 19, Tekken 6, atau Blur.',
         games: [
             'FIFA 19',
             'Tekken 6',
@@ -57,7 +57,7 @@ const consoles = [
         name: 'PlayStation 4',
         model: 'PS4',
         description:
-            'Rasakan petualangan yang imersif dan permainan kompetitif bersama teman-teman.',
+            'Main berdua di It Takes Two atau adu jago di Tekken 7.',
         games: [
             'It Takes Two',
             'Tekken 7',
@@ -135,7 +135,7 @@ function Navbar() {
                 onClick={() => setMenuOpen(false)}
                 className="py-2.5 text-center text-sm font-medium text-neutral-600 transition-colors hover:text-black"
             >
-                Log in
+                Masuk
             </Link>
 
             <Link
@@ -143,7 +143,7 @@ function Navbar() {
                 onClick={() => setMenuOpen(false)}
                 className="rounded-full bg-black px-5 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-neutral-700"
             >
-                Sign up
+                Daftar
             </Link>
         </>
     );
@@ -160,7 +160,7 @@ function Navbar() {
                 </a>
 
                 <nav
-                    aria-label="Main navigation"
+                    aria-label="Navigasi Utama"
                     className="hidden items-center gap-5 sm:flex lg:gap-10"
                 >
                     {navigation.map((item) => (
@@ -181,7 +181,7 @@ function Navbar() {
                 <button
                     ref={menuButton}
                     type="button"
-                    aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                    aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
                     aria-expanded={menuOpen}
                     aria-controls="mobile-menu"
                     onClick={() => setMenuOpen(!menuOpen)}
@@ -193,7 +193,7 @@ function Navbar() {
 
             <nav
                 id="mobile-menu"
-                aria-label="Mobile navigation"
+                aria-label="Navigasi seluler"
                 hidden={!menuOpen}
                 className="border-t border-neutral-200 bg-white px-6 py-6 sm:hidden"
             >
@@ -226,7 +226,7 @@ function Hero() {
             className="relative isolate scroll-mt-18 overflow-hidden bg-black text-white"
         >
             <img
-                src="/images/novaps/hero-slide-5.jpg"
+                src="/images/novaps/hero-slide-5.png"
                 alt=""
                 fetchPriority="high"
                 className="absolute inset-0 -z-20 size-full object-cover object-center grayscale md:left-auto md:w-3/4"
@@ -240,7 +240,7 @@ function Hero() {
                         <span className="h-px w-9 bg-white/70" />
 
                         <p className="text-xs font-medium tracking-[0.22em] text-neutral-300 uppercase">
-                            PlayStation rental · Malang
+                            Sewa PlayStation · Malang
                         </p>
                     </div>
 
@@ -288,7 +288,7 @@ function Hero() {
 function Benefits() {
     return (
         <section
-            aria-label="Rental benefits"
+            aria-label="Keuntungan sewa di NovaPS"
             className="border-b border-neutral-200"
         >
             <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-3 lg:px-12">
@@ -325,7 +325,7 @@ function Consoles() {
         >
             <div className="mb-12">
                 <p className="mb-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
-                    Daftar PlayStation
+                    Koleksi NovaPS
                 </p>
 
                 <h2 className="text-4xl font-semibold tracking-tighter sm:text-5xl lg:text-6xl">
@@ -333,8 +333,7 @@ function Consoles() {
                 </h2>
 
                 <p className="mt-5 max-w-lg leading-7 text-neutral-500">
-                    Mulai dari karya klasik yang tak lekang oleh waktu hingga petualangan modern,
-                    temukan gim Anda berikutnya.
+                    Bandingkan pilihan gim di PS3 dan PS4 sebelum menyewa.
                 </p>
             </div>
 
@@ -379,8 +378,8 @@ function Consoles() {
                             <div className="mt-6 flex flex-wrap gap-2">
                                 {[
                                     '2 Controllers',
-                                    'HDMI Cable',
-                                    'Game Library',
+                                    'Kabel HDMI',
+                                    'Koleksi game',
                                 ].map((feature) => (
                                     <span
                                         key={feature}
@@ -393,7 +392,7 @@ function Consoles() {
 
                             <details className="group mt-7 border-t border-neutral-200 pt-5">
                                 <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
-                                    Featured games
+                                    Game Pilihan
 
                                     <ChevronDown
                                         size={18}
@@ -427,7 +426,7 @@ function HowItWorks() {
                 </p>
 
                 <h2 className="text-4xl font-semibold tracking-tighter sm:text-5xl lg:text-6xl">
-                    Tiga Langkah Memulai.
+                    Sewa PlayStation dalam 3 langkah
                 </h2>
 
                 <div className="mt-14 grid gap-10 md:grid-cols-3">
@@ -469,7 +468,7 @@ function Footer() {
                         </a>
 
                         <p className="mt-3 text-sm text-neutral-400">
-                            PlayStation rental in Malang, Indonesia.
+                            Sewa PlayStation di Malang, Indonesia.
                         </p>
                     </div>
 
@@ -480,22 +479,21 @@ function Footer() {
                         className="inline-flex w-fit items-center gap-3 rounded-full border border-neutral-700 px-5 py-3 text-sm transition-colors hover:bg-white hover:text-black"
                     >
                         <MapPin size={17} />
-                        Find our location
+                        Lihat di Google Maps
                         <ArrowUpRight size={16} />
                     </a>
                 </div>
 
                 <div className="mt-10 flex flex-col justify-between gap-4 border-t border-neutral-800 pt-6 text-sm text-neutral-400 sm:flex-row">
                     <p>
-                        © {new Date().getFullYear()} NovaPS. All rights
-                        reserved.
+                        © {new Date().getFullYear()} NovaPS. Hak cipta dilindungi.
                     </p>
 
                     <a
                         href="#home"
                         className="transition-colors hover:text-white"
                     >
-                        Back to top ↑
+                        Kembali ke atas ↑
                     </a>
                 </div>
             </div>
@@ -506,7 +504,7 @@ function Footer() {
 export default function Welcome() {
     return (
         <>
-            <Head title="PlayStation Rental" />
+            <Head title="Sewa PlayStation di Malang" />
 
             <div className="min-h-screen bg-white text-black selection:bg-black selection:text-white">
                 <Navbar />
