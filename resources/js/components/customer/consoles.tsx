@@ -1,3 +1,6 @@
+import AvailabilityForm, {
+    type Schedule,
+} from '@/components/customer/availability-form';
 import ConsoleCard from '@/components/customer/console-card';
 
 const consoles = [
@@ -32,9 +35,15 @@ const consoles = [
 
 export type CatalogProps = {
     startingPrices: Partial<Record<string, string | null>>;
+    schedule: Schedule | null;
+    scheduleError: string | null;
 };
 
-export default function Consoles({ startingPrices }: CatalogProps) {
+export default function Consoles({
+    startingPrices,
+    schedule,
+    scheduleError,
+}: CatalogProps) {
     return (
         <section
             id="consoles"
@@ -54,6 +63,11 @@ export default function Consoles({ startingPrices }: CatalogProps) {
                 </p>
             </div>
 
+            <AvailabilityForm
+                schedule={schedule}
+                scheduleError={scheduleError}
+            />
+
             <div className="grid items-start gap-6 md:grid-cols-2">
                 {consoles.map((consoleItem, index) => (
                     <ConsoleCard
@@ -61,6 +75,9 @@ export default function Consoles({ startingPrices }: CatalogProps) {
                         consoleItem={consoleItem}
                         startingPrice={
                             startingPrices[consoleItem.model] ?? null
+                        }
+                        availableUnits={
+                            schedule?.units[consoleItem.model] ?? null
                         }
                         index={index}
                         total={consoles.length}

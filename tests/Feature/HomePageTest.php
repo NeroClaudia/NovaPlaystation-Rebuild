@@ -83,4 +83,40 @@ class HomePageTest extends TestCase
                     ->where('startingPrices.PS4', null)
             );
     }
+
+    public function test_invalid_rental_duration_is_rejected(): void
+    {
+        $this->get(route('home', [
+            'start' => now()->addDays(7)->format('Y-m-d\TH:i'),
+            'days' => 0,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule', null)
+                    ->where(
+                        'scheduleError',
+                        'Durasi sewa minimal 1 hari.'
+                    )
+            );
+    }
+
+    public function test_past_rental_date_is_rejected(): void
+    {
+        $this->get(route('home', [
+            'start' => '2020-01-01T10:00',
+            'days' => 1,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule', null)
+                    ->where(
+                        'scheduleError',
+                        'Waktu mulai sewa sudah terlewati.'
+                    )
+            );
+    }
 }

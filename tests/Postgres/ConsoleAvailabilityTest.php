@@ -5,6 +5,7 @@ namespace Tests\Postgres;
 use App\Services\ConsoleAvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 
 class ConsoleAvailabilityTest extends PostgresTestCase
 {
@@ -82,5 +83,43 @@ class ConsoleAvailabilityTest extends PostgresTestCase
             ->exists();
 
         $this->assertTrue($available);
+    }
+
+    public function test_homepage_displays_available_units(): void
+    {
+        $this->withoutVite();
+
+        $start = CarbonImmutable::now('Asia/Jakarta')
+            ->addDays(7)
+            ->setTime(10, 0);
+
+        $deviceId = DB::table('devices')
+            ->where('serial_number', 'DEMO-PS3-001')
+            ->value('device_id');
+
+        $this->assertNotNull($deviceId);
+
+        $updated = DB::table('rentals')
+            ->where('device_id', $deviceId)
+            ->update([
+                'start_time' => $start->toIso8601String(),
+                'duration_hours' => 48,
+            ]);
+
+        $this->assertSame(1, $updated);
+
+        $this->get(route('home', [
+            'start' => $start->format('Y-m-d\TH:i'),
+            'days' => 1,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule.days', 1)
+                    ->where('schedule.units.PS3', 8)
+                    ->where('startingPrices.PS3', '30000.00')
+                    ->where('scheduleError', null)
+            );
     }
 }

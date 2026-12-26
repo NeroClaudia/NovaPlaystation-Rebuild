@@ -6,7 +6,7 @@ import HowItWorks from '@/components/customer/how-it-works';
 import ScrollReveal from '@/components/customer/scroll-reveal';
 import CustomerLayout from '@/layouts/customer-layout';
 
-export default function Welcome({ startingPrices }: CatalogProps) {
+export default function Welcome(props: CatalogProps) {
     return (
         <CustomerLayout>
             <Head title="Sewa PlayStation di Malang" />
@@ -18,7 +18,7 @@ export default function Welcome({ startingPrices }: CatalogProps) {
             </ScrollReveal>
 
             <ScrollReveal>
-                <Consoles startingPrices={startingPrices} />
+                <Consoles {...props} />
             </ScrollReveal>
 
             <ScrollReveal>
