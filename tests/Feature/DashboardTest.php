@@ -10,18 +10,43 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_are_redirected_to_the_login_page()
+    public function test_guests_are_redirected_to_login(): void
     {
-        $response = $this->get(route('dashboard'));
-        $response->assertRedirect(route('login'));
+        $this->get(route('dashboard'))
+            ->assertRedirect(route('login'));
     }
 
-    public function test_authenticated_users_can_visit_the_dashboard()
+    public function test_customer_is_redirected_to_customer_dashboard(): void
     {
-        $user = User::factory()->create();
-        $this->actingAs($user);
+        $customer = User::factory()
+            ->customer()
+            ->create();
 
-        $response = $this->get(route('dashboard'));
-        $response->assertOk();
+        $this->actingAs($customer)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('customer.dashboard'));
+    }
+
+    public function test_admin_is_redirected_to_admin_dashboard(): void
+    {
+        $admin = User::factory()
+            ->admin()
+            ->create();
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_unverified_user_is_redirected_to_verification(): void
+    {
+        $customer = User::factory()
+            ->customer()
+            ->unverified()
+            ->create();
+
+        $this->actingAs($customer)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('verification.notice'));
     }
 }

@@ -91,4 +91,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(RentalExtension::class, 'reviewed_by', 'id');
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role->isAdmin();
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->role->isCustomer();
+    }
 }
