@@ -103,34 +103,59 @@ export default function Navbar() {
                     aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'}
                     aria-expanded={menuOpen}
                     aria-controls="mobile-menu"
-                    onClick={() => setMenuOpen(!menuOpen)}
-                    className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 sm:hidden"
+                    onClick={() => setMenuOpen((previous) => !previous)}
+                    className="relative flex size-11 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 sm:hidden"
                 >
-                    {menuOpen ? <X size={24} /> : <Menu size={24} />}
+                    <Menu
+                        size={24}
+                        aria-hidden="true"
+                        className={`absolute transition duration-300 ease-out motion-reduce:transition-none ${
+                            menuOpen
+                                ? 'scale-75 rotate-90 opacity-0'
+                                : 'scale-100 rotate-0 opacity-100'
+                        }`}
+                    />
+
+                    <X
+                        size={24}
+                        aria-hidden="true"
+                        className={`absolute transition duration-300 ease-out motion-reduce:transition-none ${
+                            menuOpen
+                                ? 'scale-100 rotate-0 opacity-100'
+                                : 'scale-75 -rotate-90 opacity-0'
+                        }`}
+                    />
                 </button>
             </div>
 
             <nav
                 id="mobile-menu"
                 aria-label="Navigasi seluler"
-                hidden={!menuOpen}
-                className="border-t border-neutral-200 bg-white px-6 py-6 sm:hidden"
-            >
-                <div className="flex flex-col gap-1">
-                    {navigation.map((item) => (
-                        <a
-                            key={item.href}
-                            href={item.href}
-                            onClick={() => setMenuOpen(false)}
-                            className="flex items-center justify-between py-3 text-lg font-medium"
-                        >
-                            {item.label}
-                            <ArrowUpRight size={18} />
-                        </a>
-                    ))}
+                inert={!menuOpen}
+                className={`absolute inset-x-0 top-full grid overflow-hidden bg-white transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none sm:hidden ${
+                    menuOpen
+                        ? 'grid-rows-[1fr] opacity-100 shadow-lg'
+                        : 'pointer-events-none grid-rows-[0fr] opacity-0'
+                }`}>
 
-                    <div className="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-5">
-                        {accountLinks}
+                <div className="min-h-0 overflow-hidden">
+                    <div className="flex max-h-[calc(100dvh-4.5rem)] flex-col gap-1 overflow-y-auto border-t border-neutral-200 px-6 py-6">
+                        {navigation.map((item) => (
+                            <a
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setMenuOpen(false)}
+                                className="flex items-center justify-between py-3 text-lg font-medium"
+                            >
+                                {item.label}
+
+                                <ArrowUpRight size={18} />
+                            </a>
+                        ))}
+
+                        <div className="mt-4 flex flex-col gap-3 border-t border-neutral-200 pt-5">
+                            {accountLinks}
+                        </div>
                     </div>
                 </div>
             </nav>
