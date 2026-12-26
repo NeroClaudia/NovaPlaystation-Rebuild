@@ -26,7 +26,7 @@ export default function ConsoleCard({
     const count = String(total).padStart(2, '0');
 
     return (
-        <article className="overflow-hidden rounded-3xl border border-neutral-200">
+        <article className="overflow-hidden rounded-3xl border border-neutral-200 transition duration-300 ease-out hover:border-neutral-300 hover:shadow-lg hover:shadow-black/5 motion-safe:hover:-translate-y-1">
             <div
                 className={`group relative flex aspect-video items-center justify-center overflow-hidden ${
                     index % 2 === 0

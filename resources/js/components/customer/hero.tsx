@@ -16,7 +16,7 @@ export default function Hero() {
             <div className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/65 to-black/20 md:bg-linear-to-r md:from-black md:via-black/65 md:to-transparent" />
 
             <div className="mx-auto flex min-h-[78svh] max-w-7xl items-end px-6 py-16 md:min-h-170 md:items-center lg:px-12">
-                <div className="max-w-3xl">
+                <div className="novaps-hero-content max-w-3xl">
                     <div className="mb-7 flex items-center gap-3">
                         <span className="h-px w-9 bg-white/70" />
 
@@ -42,7 +42,7 @@ export default function Hero() {
                     <div className="mt-10 flex flex-wrap items-center gap-6">
                         <a
                             href="#consoles"
-                            className="group inline-flex items-center gap-4 rounded-full bg-white px-7 py-4 text-sm font-semibold text-black transition-colors hover:bg-neutral-200"
+                            className="group inline-flex items-center gap-4 rounded-full bg-white px-7 py-4 text-sm font-semibold text-black transition duration-300 ease-out hover:bg-neutral-200 motion-safe:hover:-translate-y-1 motion-safe:active:scale-95"
                         >
                             Pilih PlayStation
 
