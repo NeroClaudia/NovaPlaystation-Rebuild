@@ -18,8 +18,7 @@ const consoles = [
     {
         name: 'PlayStation 4',
         model: 'PS4',
-        description:
-            'Main berdua di It Takes Two atau adu jago di Tekken 7.',
+        description: 'Main berdua di It Takes Two atau adu jago di Tekken 7.',
         games: [
             'It Takes Two',
             'Tekken 7',
@@ -47,8 +46,7 @@ export default function Consoles() {
                 </h2>
 
                 <p className="mt-5 max-w-lg leading-7 text-neutral-500">
-                    Bandingkan pilihan gim di PS3 dan PS4 sebelum
-                    menyewa.
+                    Bandingkan pilihan gim di PS3 dan PS4 sebelum menyewa.
                 </p>
             </div>
 

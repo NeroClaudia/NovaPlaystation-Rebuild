@@ -137,9 +137,7 @@ export default function Navbar() {
                         ? 'grid-rows-[1fr] opacity-100 shadow-lg'
                         : 'pointer-events-none grid-rows-[0fr] opacity-0'
                 }`}
-
             >
-
                 <div className="min-h-0 overflow-hidden">
                     <div className="flex max-h-[calc(100dvh-4.5rem)] flex-col gap-1 overflow-y-auto border-t border-neutral-200 px-6 py-6">
                         {navigation.map((item) => (

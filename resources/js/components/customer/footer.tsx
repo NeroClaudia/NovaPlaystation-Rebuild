@@ -1,7 +1,8 @@
 import { ArrowUpRight, MapPin } from 'lucide-react';
 import { home } from '@/routes';
 
-const locationUrl = 'https://www.google.com/maps/search/?api=1&query=Sewa.Psmalang%20By%20MODERATE%20ENTERTAIN';
+const locationUrl =
+    'https://www.google.com/maps/search/?api=1&query=Sewa.Psmalang%20By%20MODERATE%20ENTERTAIN';
 
 export default function Footer() {
     return (

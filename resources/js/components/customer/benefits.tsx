@@ -26,15 +26,9 @@ export default function Benefits() {
         >
             <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-3 lg:px-12">
                 {benefits.map((benefit) => (
-                    <div
-                        key={benefit.title}
-                        className="flex items-start gap-4"
-                    >
+                    <div key={benefit.title} className="flex items-start gap-4">
                         <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-neutral-100">
-                            <benefit.icon
-                                size={22}
-                                strokeWidth={1.6}
-                            />
+                            <benefit.icon size={22} strokeWidth={1.6} />
                         </div>
 
                         <div>

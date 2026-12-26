@@ -6,9 +6,7 @@ type CustomerLayoutProps = {
     children: ReactNode;
 };
 
-export default function CustomerLayout({
-    children,
-}: CustomerLayoutProps) {
+export default function CustomerLayout({ children }: CustomerLayoutProps) {
     return (
         <div
             id="top"

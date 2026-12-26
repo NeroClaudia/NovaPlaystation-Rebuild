@@ -1,4 +1,4 @@
-import { ChevronDown, Gamepad2 } from "lucide-react";
+import { ChevronDown, Gamepad2 } from 'lucide-react';
 
 type ConsoleCardProps = {
     consoleItem: {
@@ -11,11 +11,7 @@ type ConsoleCardProps = {
     total: number;
 };
 
-const features = [
-    '2 Controller',
-    'Kabel HDMI',
-    'Koleksi Game'
-];
+const features = ['2 Controller', 'Kabel HDMI', 'Koleksi Game'];
 
 export default function ConsoleCard({
     consoleItem,
@@ -73,7 +69,6 @@ export default function ConsoleCard({
                 <details className="group mt-7 border-t border-neutral-200 pt-5">
                     <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
                         Gim Pilihan
-
                         <ChevronDown
                             size={18}
                             className="transition-transform group-open:rotate-180"

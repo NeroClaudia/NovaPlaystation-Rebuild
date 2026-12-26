@@ -28,15 +28,12 @@ export default function Hero() {
                     <h1 className="text-5xl leading-[0.98] font-semibold tracking-[-0.06em] sm:text-7xl lg:text-8xl">
                         Main Bareng,
                         <br />
-                        <span className="text-neutral-400">
-                            Makin Seru.
-                        </span>
+                        <span className="text-neutral-400">Makin Seru.</span>
                     </h1>
 
                     <p className="mt-7 max-w-md text-base leading-7 text-neutral-300 md:text-lg">
-                        Sewa PlayStation favoritmu dan nikmati keseruan
-                        bermain bersama teman dan keluarga tanpa harus
-                        keluar rumah.
+                        Sewa PlayStation favoritmu dan nikmati keseruan bermain
+                        bersama teman dan keluarga tanpa harus keluar rumah.
                     </p>
 
                     <div className="mt-10 flex flex-wrap items-center gap-6">
@@ -45,7 +42,6 @@ export default function Hero() {
                             className="group inline-flex items-center gap-4 rounded-full bg-white px-7 py-4 text-sm font-semibold text-black transition duration-300 ease-out hover:bg-neutral-200 motion-safe:hover:-translate-y-1 motion-safe:active:scale-95"
                         >
                             Pilih PlayStation
-
                             <ArrowRight
                                 size={18}
                                 className="transition-transform motion-safe:group-hover:translate-x-1"

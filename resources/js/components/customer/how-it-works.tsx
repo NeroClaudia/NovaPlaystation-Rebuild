@@ -2,8 +2,7 @@ const rentalSteps = [
     {
         number: '01',
         title: 'Pilih Konsol',
-        description:
-            'Pilih konsol dan koleksi gim favoritmu.',
+        description: 'Pilih konsol dan koleksi gim favoritmu.',
     },
     {
         number: '02',
@@ -14,17 +13,13 @@ const rentalSteps = [
     {
         number: '03',
         title: 'Saatnya Bermain',
-        description:
-            'Selesaikan pembayaran dan nikmati keseruan bermain.',
+        description: 'Selesaikan pembayaran dan nikmati keseruan bermain.',
     },
 ];
 
 export default function HowItWorks() {
     return (
-        <section
-            id="how-it-works"
-            className="scroll-mt-18 bg-neutral-100"
-        >
+        <section id="how-it-works" className="scroll-mt-18 bg-neutral-100">
             <div className="mx-auto max-w-7xl px-6 py-20 lg:px-12 lg:py-28">
                 <p className="mb-4 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
                     Cara Sewa

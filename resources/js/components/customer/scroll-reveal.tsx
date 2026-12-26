@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef } from 'react';
 
-export default function ScrollReveal({
-    children,
-}: {
-    children: ReactNode;
-}) {
+export default function ScrollReveal({ children }: { children: ReactNode }) {
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
