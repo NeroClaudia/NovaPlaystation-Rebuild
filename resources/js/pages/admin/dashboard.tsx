@@ -6,12 +6,12 @@ export default function AdminDashboard() {
 
     return (
         <>
-            <Head title="Customer Dashboard" />
+            <Head title="Admin Dashboard" />
 
             <div className="flex flex-1 flex-col gap-6 p-6">
                 <div>
                     <h1 className="text-2xl font-semibold">
-                        Customer Dashboard
+                        Admin Dashboard
                     </h1>
 
                     <p className="text-muted-foreground">
@@ -20,18 +20,20 @@ export default function AdminDashboard() {
                 </div>
 
                 <div className="rounded-xl border p-6">
-                    <h2 className="mb-4 font-semibold">My Account</h2>
+                    <h2 className="mb-4 font-semibold">
+                        Account Information
+                    </h2>
 
                     <div className="space-y-3 text-sm">
                         <p>Name: {auth.user.name}</p>
                         <p>Email: {auth.user.email}</p>
-                        <p>Phone: {auth.user.phone ?? '-'}</p>
+                        <p>Role: {auth.user.role}</p>
                     </div>
                 </div>
 
                 <div className="rounded-xl border p-6">
                     <p className="text-muted-foreground">
-                        Your PlayStation rentals will appear here.
+                        NovaPS administration area.
                     </p>
                 </div>
             </div>
