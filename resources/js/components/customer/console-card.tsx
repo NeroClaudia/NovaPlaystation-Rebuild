@@ -1,0 +1,87 @@
+import { ChevronDown, Gamepad2 } from 'lucide-react';
+
+type ConsoleCardProps = {
+    consoleItem: {
+        name: string;
+        model: string;
+        description: string;
+        games: string[];
+    };
+    index: number;
+    total: number;
+};
+
+const features = ['2 Controller', 'Kabel HDMI', 'Koleksi Game'];
+
+export default function ConsoleCard({
+    consoleItem,
+    index,
+    total,
+}: ConsoleCardProps) {
+    const position = String(index + 1).padStart(2, '0');
+    const count = String(total).padStart(2, '0');
+
+    return (
+        <article className="overflow-hidden rounded-3xl border border-neutral-200 transition duration-300 ease-out hover:border-neutral-300 hover:shadow-lg hover:shadow-black/5 motion-safe:hover:-translate-y-1">
+            <div
+                className={`group relative flex aspect-video items-center justify-center overflow-hidden ${
+                    index % 2 === 0
+                        ? 'bg-neutral-100 text-black'
+                        : 'bg-neutral-950 text-white'
+                }`}
+            >
+                <span className="absolute top-6 left-6 text-xs font-medium tracking-widest opacity-60">
+                    {position} / {count}
+                </span>
+
+                <Gamepad2
+                    size={180}
+                    strokeWidth={0.7}
+                    aria-hidden="true"
+                    className="absolute -right-8 -bottom-10 -rotate-12 opacity-10 transition-transform duration-500 motion-safe:group-hover:scale-110"
+                />
+
+                <span className="text-7xl font-bold tracking-[-0.08em] transition-transform duration-500 motion-safe:group-hover:scale-105 lg:text-9xl">
+                    {consoleItem.model}
+                </span>
+            </div>
+
+            <div className="p-6 sm:p-8">
+                <h3 className="text-2xl font-semibold tracking-tight">
+                    {consoleItem.name}
+                </h3>
+
+                <p className="mt-3 text-sm leading-6 text-neutral-500">
+                    {consoleItem.description}
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                    {features.map((feature) => (
+                        <span
+                            key={feature}
+                            className="rounded-full bg-neutral-100 px-3 py-1.5 text-xs font-medium text-neutral-600"
+                        >
+                            {feature}
+                        </span>
+                    ))}
+                </div>
+
+                <details className="group mt-7 border-t border-neutral-200 pt-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                        Gim Pilihan
+                        <ChevronDown
+                            size={18}
+                            className="transition-transform group-open:rotate-180"
+                        />
+                    </summary>
+
+                    <ul className="mt-5 grid gap-3 text-sm text-neutral-600 sm:grid-cols-2">
+                        {consoleItem.games.map((game) => (
+                            <li key={game}>{game}</li>
+                        ))}
+                    </ul>
+                </details>
+            </div>
+        </article>
+    );
+}

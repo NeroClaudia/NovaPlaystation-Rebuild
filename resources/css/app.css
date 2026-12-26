@@ -141,3 +141,58 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* ==========================================
+   NovaPS - Homepage Smooth Scrolling
+   ========================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+    html:has(#top #home) {
+        scroll-behavior: smooth;
+    }
+}
+
+/* ==========================================
+   NovaPS - Homepage Entrance Animation
+   ========================================== */
+
+@keyframes novaps-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html.novaps-intro .novaps-hero-content {
+        animation: novaps-fade-up 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+/* ==========================================
+   NovaPS - Scroll Reveal Animation
+   ========================================== */
+
+@keyframes novaps-section-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .novaps-revealed {
+        animation: novaps-section-reveal 550ms cubic-bezier(0.22, 1, 0.36, 1)
+            both;
+    }
+}
