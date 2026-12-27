@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware([
     'auth',
-    'verified',
+    ...(app()->environment('local') ? [] : ['verified']),
     'can:access-customer',
 ])
     ->prefix('customer')
