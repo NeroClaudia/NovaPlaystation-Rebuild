@@ -58,7 +58,7 @@ export default function PasskeyVerify({
                 </Button>
                 {error && (
                     <InputError
-                        message={error}
+                        message={errorLabel ?? error}
                         className="text-center"
                         role="alert"
                     />

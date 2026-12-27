@@ -34,7 +34,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     label="Masuk dengan kunci sandi"
                     loadingLabel="Memverifikasi…"
                     separator="atau gunakan email"
-                    errorLabel="Belum berhasil masuk dengan kunci sandi. Silahkan coba lagi."
+                    errorLabel="Belum berhasil masuk dengan kunci sandi. Silakan coba lagi."
                 />
             </div>
 
