@@ -61,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDatabasePerformance(): void
     {
         Model::preventLazyLoading(
-            ! $this->app->isProduction()
+            ! $this->app->environment('production')
         );
     }
 }
