@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
+import { transaction } from '@/routes/customer';
 
 export type UpcomingBooking = {
     id: number;
@@ -27,7 +28,7 @@ export default function UpcomingBookings({ bookings }: UpcomingBookingsProps) {
                     id="upcoming-bookings-title"
                     className="text-2xl font-semibold tracking-tighter sm:text-3xl"
                 >
-                    Pesanan mendatang
+                    Pesanan yang diproses
                 </h2>
 
                 <p className="mt-2 text-sm text-neutral-500">
@@ -48,13 +49,13 @@ export default function UpcomingBookings({ bookings }: UpcomingBookingsProps) {
                     <h3 className="text-xl font-semibold tracking-tight">
                         {bookings.previous
                             ? 'Tidak ada pesanan lain'
-                            : 'Belum ada pesanan mendatang'}
+                            : 'Belum ada pesanan yang diproses'}
                     </h3>
 
                     <p className="mt-2 max-w-sm text-sm leading-6 text-neutral-500">
                         {bookings.previous
                             ? 'Kembali ke halaman sebelumnya untuk melihat pesananmu.'
-                            : 'Jadwal penyewaan berikutnya akan muncul di sini.'}
+                            : 'Pesanan yang diproses akan muncul di sini'}
                     </p>
                 </div>
             ) : (
@@ -75,7 +76,14 @@ export default function UpcomingBookings({ bookings }: UpcomingBookingsProps) {
 
                                 <div>
                                     <h3 className="font-semibold">
-                                        #{booking.code}
+                                        <Link
+                                            href={transaction({
+                                                code: booking.code,
+                                            })}
+                                            className="underline decoration-neutral-300 underline-offset-4 hover:decoration-black"
+                                        >
+                                            #{booking.code}
+                                        </Link>
                                     </h3>
 
                                     <p className="mt-1 text-sm text-neutral-500">
@@ -106,7 +114,7 @@ export default function UpcomingBookings({ bookings }: UpcomingBookingsProps) {
 
             {(bookings.previous || bookings.next) && (
                 <nav
-                    aria-label="Halaman pesanan mendatang"
+                    aria-label="Halaman pesanan yang diproses"
                     className="mt-6 flex items-center justify-between gap-4"
                 >
                     {bookings.previous && (

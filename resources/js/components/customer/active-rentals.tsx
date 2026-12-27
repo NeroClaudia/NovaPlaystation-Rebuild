@@ -1,6 +1,7 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { Gamepad2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { transaction } from '@/routes/customer';
 
 export type ActiveRental = {
     id: number;
@@ -141,7 +142,14 @@ export default function ActiveRentals({ rentals }: ActiveRentalsProps) {
 
                                 <div className="min-w-0">
                                     <p className="text-xs text-neutral-500">
-                                        #{rental.bookingCode}
+                                        <Link
+                                            href={transaction({
+                                                code: rental.bookingCode,
+                                            })}
+                                            className="underline decoration-neutral-300 underline-offset-4 hover:text-black hover:decoration-black"
+                                        >
+                                            #{rental.bookingCode}
+                                        </Link>
                                     </p>
 
                                     <h3 className="mt-1 font-semibold wrap-anywhere">

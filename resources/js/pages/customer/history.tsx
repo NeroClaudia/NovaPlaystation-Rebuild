@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { history as rentalHistory } from '@/routes/customer';
+import { history as rentalHistory, transaction } from '@/routes/customer';
 
 type RentalHistory = {
     id: number;
@@ -218,7 +218,19 @@ export default function History({
 
                                     <div className="min-w-0">
                                         <p className="text-xs text-neutral-500">
-                                            #{rental.code}
+                                            <Link
+                                                href={transaction({
+                                                    code: rental.code,
+                                                })}
+                                                onClick={() =>
+                                                    window.clearTimeout(
+                                                        timer.current,
+                                                    )
+                                                }
+                                                className="underline decoration-neutral-300 underline-offset-4 hover:text-black hover:decoration-black"
+                                            >
+                                                #{rental.code}
+                                            </Link>
                                         </p>
 
                                         <h2 className="mt-1 font-semibold wrap-anywhere">
