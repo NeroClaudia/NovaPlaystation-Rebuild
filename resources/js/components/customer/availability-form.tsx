@@ -10,11 +10,13 @@ export type Schedule = {
 type AvailabilityFormProps = {
     schedule: Schedule | null;
     scheduleError: string | null;
+    fromDashboard?: boolean;
 };
 
 export default function AvailabilityForm({
     schedule,
     scheduleError,
+    fromDashboard = false,
 }: AvailabilityFormProps) {
     const form = useForm({
         start: schedule?.start ?? '',
@@ -25,11 +27,30 @@ export default function AvailabilityForm({
         'mt-2 block w-full min-w-0 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base text-black [color-scheme:light] focus:border-black focus:ring-1 focus:ring-black focus:outline-none';
 
     return (
-        <div className="mb-8 rounded-3xl bg-neutral-100 p-5 sm:p-7">
+        <div
+            className={
+                fromDashboard
+                    ? 'mt-6'
+                    : 'mb-8 rounded-3xl bg-neutral-100 p-5 sm:p-7'
+            }
+        >
             <form
-                className="grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]"
+                className={
+                    fromDashboard
+                        ? 'grid min-w-0 items-end gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
+                        : 'grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]'
+                }
                 onSubmit={(event) => {
                     event.preventDefault();
+
+                    if (fromDashboard) {
+                        form.get(`${home().url}#consoles`, {
+                            preserveScroll: false,
+                            preserveState: false,
+                        });
+
+                        return;
+                    }
 
                     form.get(home().url, {
                         preserveScroll: true,
@@ -69,7 +90,11 @@ export default function AvailabilityForm({
                 <button
                     type="submit"
                     disabled={form.processing}
-                    className="rounded-full bg-black px-6 py-3 font-medium text-white transition duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95"
+                    className={
+                        fromDashboard
+                            ? 'rounded-full bg-white px-6 py-3 font-medium text-black hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2'
+                            : 'rounded-full bg-black px-6 py-3 font-medium text-white transition duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95'
+                    }
                 >
                     {form.processing ? 'Memeriksa…' : 'Cek ketersediaan'}
                 </button>

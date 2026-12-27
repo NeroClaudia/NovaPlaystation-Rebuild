@@ -1,13 +1,15 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { dashboard, home, login, register } from '@/routes';
+import { dashboard, home, login, logout, register } from '@/routes';
 
 export default function Navbar() {
     const { auth } = usePage().props;
     const { component } = usePage();
 
     const homeUrl = component === 'welcome' ? '' : home().url;
+
+    const onDashboard = component === 'customer/dashboard';
 
     const navigation = [
         {
@@ -54,11 +56,18 @@ export default function Navbar() {
 
     const accountLinks = auth.user ? (
         <Link
-            href={dashboard()}
-            onClick={() => setMenuOpen(false)}
+            href={onDashboard ? logout() : dashboard()}
+            as={onDashboard ? 'button' : 'a'}
+            onClick={() => {
+                setMenuOpen(false);
+
+                if (onDashboard) {
+                    router.flushAll();
+                }
+            }}
             className="rounded-full bg-black px-5 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-neutral-700"
         >
-            Dashboard
+            {onDashboard ? 'Keluar' : 'Dashboard'}
         </Link>
     ) : (
         <>

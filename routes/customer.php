@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Customer\CustomerDashboardController;
+use App\Http\Controllers\Customer\RentalHistoryController;
+use App\Http\Controllers\Customer\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([
@@ -10,6 +13,20 @@ Route::middleware([
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
-        Route::inertia('/dashboard', 'customer/dashboard')
-            ->name('dashboard');
+        Route::get(
+            '/dashboard',
+            CustomerDashboardController::class
+        )->name('dashboard');
+
+        Route::get(
+            '/history',
+            RentalHistoryController::class
+        )->name('history');
+
+        Route::get(
+            '/transactions/{code}',
+            TransactionController::class
+        )
+            ->where('code', '[A-Za-z0-9]{1,8}')
+            ->name('transaction');
     });
