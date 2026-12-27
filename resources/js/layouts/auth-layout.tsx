@@ -4,10 +4,17 @@ import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
+const novaPages = [
+    'auth/login',
+    'auth/register',
+    'auth/forgot-password',
+    'auth/reset-password',
+];
+
 export default function AuthLayout(props: AuthLayoutProps) {
     const { component } = usePage();
 
-    if (component !== 'auth/login' && component !== 'auth/register') {
+    if (!novaPages.includes(component)) {
         return <AuthLayoutTemplate {...props} />;
     }
 

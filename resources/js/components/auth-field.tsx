@@ -21,7 +21,7 @@ export default function AuthField({
         ...props,
         id: name,
         name,
-        required: true,
+        required: props.required ?? !props.readOnly,
         'aria-invalid': Boolean(error),
         'aria-describedby': error ? `${name}-error` : undefined,
         className:
