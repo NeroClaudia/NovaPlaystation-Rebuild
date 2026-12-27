@@ -388,4 +388,117 @@ class RoleAccessTest extends TestCase
                     ->where('upcomingBookings.next', null)
             );
     }
+
+    public function test_guest_cannot_access_rental_history(): void
+    {
+        $this->get(route('customer.history'))
+            ->assertRedirect(route('login'));
+    }
+
+    public function test_admin_cannot_access_customer_history(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('customer.history'))
+            ->assertForbidden();
+    }
+
+    public function test_customer_can_access_empty_rental_history(): void
+    {
+        $customer = User::factory()->customer()->create();
+
+        $this->actingAs($customer)
+            ->get(route('customer.history'))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/history')
+                    ->has('rentals', 0)
+                    ->where('previous', null)
+                    ->where('next', null)
+            );
+    }
+
+    public function test_customer_can_only_search_own_rental_history(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('SQLite fixture required.');
+        }
+
+        $customer = User::factory()->customer()->create();
+
+        $otherCustomer = User::factory()->customer()->create();
+
+        DB::table('devices')->insert([
+            'device_id' => 1,
+            'device_name' => 'PlayStation 4',
+        ]);
+
+        DB::table('bookings')->insert([
+            [
+                'booking_id' => 1,
+                'booking_code' => 'HIST0001',
+                'customer_id' => $customer->id,
+                'fulfillment_status' => 'Complete',
+            ],
+            [
+                'booking_id' => 2,
+                'booking_code' => 'HIST0002',
+                'customer_id' => $otherCustomer->id,
+                'fulfillment_status' => 'Complete',
+            ],
+        ]);
+
+        $rentals = [];
+
+        foreach ([1, 2] as $id) {
+            $rentals[] = [
+                'rental_id' => $id,
+                'booking_id' => $id,
+                'device_id' => 1,
+                'start_time' => now()->subDays(3)->toIso8601String(),
+                'end_time' => now()->subDays(2)->toIso8601String(),
+                'rental_status' => 'Returned',
+                'returned_at' => now()->subDays(2)->toIso8601String(),
+            ];
+        }
+
+        DB::table('v_rental')->insert($rentals);
+
+        $this->actingAs($customer);
+
+        $this->get(route('customer.history', [
+            'q' => 'hist',
+            'status' => 'Returned',
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->has('rentals', 1)
+                    ->where('rentals.0.code', 'HIST0001')
+                    ->where('rentals.0.status', 'Dikembalikan')
+            );
+
+        $this->get(route('customer.history', [
+            'q' => 'HIST0002',
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->has('rentals', 0)
+            );
+    }
+
+    public function test_invalid_history_date_range_is_rejected(): void
+    {
+        $customer = User::factory()->customer()->create();
+
+        $this->actingAs($customer)
+            ->get(route('customer.history', [
+                'from' => '2026-12-25',
+                'to' => '2026-12-20',
+            ]))
+            ->assertSessionHasErrors('to');
+    }
 }

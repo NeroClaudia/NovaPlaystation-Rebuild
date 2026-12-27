@@ -7,6 +7,8 @@ import ActiveRentals, {
 import UpcomingBookings, {
     type UpcomingBookingsData,
 } from '@/components/customer/upcoming-bookings';
+import { ArrowUpRight } from 'lucide-react';
+import { history as rentalHistory } from '@/routes/customer';
 
 type CustomerDashboardProps = {
     activeRentals: ActiveRental[];
@@ -111,6 +113,26 @@ export default function CustomerDashboard({
                 <ActiveRentals rentals={activeRentals} />
 
                 <UpcomingBookings bookings={upcomingBookings} />
+
+                <section className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-neutral-100 p-6 sm:flex-row sm:items-center lg:p-8">
+                    <div>
+                        <h2 className="text-2xl font-semibold tracking-tighter">
+                            Riwayat penyewaan
+                        </h2>
+
+                        <p className="mt-2 text-sm text-neutral-500">
+                            Lihat kembali konsol yang pernah kamu sewa.
+                        </p>
+                    </div>
+
+                    <Link
+                        href={rentalHistory()}
+                        className="inline-flex shrink-0 items-center gap-3 rounded-full bg-black px-6 py-3 text-sm font-medium text-white hover:bg-neutral-800"
+                    >
+                        Lihat riwayat
+                        <ArrowUpRight size={18} aria-hidden="true" />
+                    </Link>
+                </section>
             </div>
         </>
     );
