@@ -111,8 +111,6 @@ class CustomerDashboardController extends Controller
      */
     private function upcomingBookings(int $customerId): array
     {
-        $now = CarbonImmutable::now('UTC');
-
         $bookings = DB::table('bookings as b')
             ->join(
                 'v_rental as r',
@@ -131,11 +129,6 @@ class CustomerDashboardController extends Controller
                 RentalStatus::Booked->value
             )
             ->whereNull('r.returned_at')
-            ->where(
-                'r.start_time',
-                '>',
-                $now->toIso8601String()
-            )
             ->select([
                 'b.booking_id',
                 'b.booking_code',

@@ -501,4 +501,50 @@ class RoleAccessTest extends TestCase
             ]))
             ->assertSessionHasErrors('to');
     }
+
+    public function test_booked_rental_remains_visible_after_scheduled_start(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('SQLite fixture required');
+        }
+
+        $customer = User::factory()
+            ->customer()
+            ->create();
+
+        DB::table('bookings')->insert([
+            'booking_id' => 1,
+            'booking_code' => 'LATE0001',
+            'customer_id' => $customer->id,
+            'fulfillment_status' => 'Confirmed',
+        ]);
+
+        DB::table('v_rental')->insert([
+            'rental_id' => 1,
+            'booking_id' => 1,
+            'device_id' => 1,
+            'start_time' => now()
+                ->subHour()
+                ->toIso8601String(),
+            'end_time' => now()
+                ->addHours(23)
+                ->toIso8601String(),
+            'rental_status' => 'Booked',
+            'returned_at' => null,
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/dashboard')
+                    ->has('activeRentals', 0)
+                    ->has('upcomingBookings.items', 1)
+                    ->where(
+                        'upcomingBookings.items.0.code',
+                        'LATE0001'
+                    )
+            );
+    }
 }
