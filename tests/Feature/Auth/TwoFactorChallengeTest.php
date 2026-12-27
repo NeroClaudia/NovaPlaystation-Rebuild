@@ -46,4 +46,21 @@ class TwoFactorChallengeTest extends TestCase
                 ->component('auth/two-factor-challenge'),
             );
     }
+
+    public function test_invalid_recovery_code_message_is_in_indonesian(): void
+    {
+        app()->setLocale('id');
+
+        $user = User::factory()->withTwoFactor()->create();
+
+        $this->withSession(['login.id' => $user->id])
+            ->post(route('two-factor.login.store'), [
+                'recovery_code' => 'invalid-recovery-code',
+            ])
+            ->assertSessionHasErrors([
+                'recovery_code' => 'Kode pemulihan tidak valid. Coba kode lain yang belum pernah digunakan.',
+            ]);
+
+        $this->assertGuest();
+    }
 }

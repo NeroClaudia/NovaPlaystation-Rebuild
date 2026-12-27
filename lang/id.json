@@ -1,0 +1,5 @@
+{
+    "The provided password was incorrect.": "Kata sandi yang kamu masukkan salah.",
+    "The provided two factor authentication code was invalid.": "Kode autentikasi tidak valid. Masukkan kode terbaru dari aplikasi autentikator.",
+    "The provided two factor recovery code was invalid.": "Kode pemulihan tidak valid. Coba kode lain yang belum pernah digunakan."
+}

@@ -1,58 +1,60 @@
 import { Form, Head } from '@inertiajs/react';
-import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
-import { store } from '@/routes/password/confirm';
 import {
     index as confirmOptions,
     store as confirmStore,
 } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyConfirmationController';
+import AuthField from '@/components/auth-field';
 import PasskeyVerify from '@/components/passkey-verify';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import { store } from '@/routes/password/confirm';
 
 export default function ConfirmPassword() {
     return (
         <>
-            <Head title="Confirm password" />
+            <Head title="Konfirmasi identitas" />
 
-            <PasskeyVerify
-                routes={{
-                    options: confirmOptions(),
-                    submit: confirmStore(),
-                }}
-                label="Confirm with passkey"
-                loadingLabel="Confirming..."
-                separator="Or confirm with password"
-            />
+            <div className="[&_button]:h-12 [&_button]:rounded-full">
+                <PasskeyVerify
+                    routes={{
+                        options: confirmOptions(),
+                        submit: confirmStore(),
+                    }}
+                    label="Konfirmasi dengan kunci sandi"
+                    loadingLabel="Memverifikasi…"
+                    separator="atau gunakan kata sandi"
+                    errorLabel="Kunci sandi belum berhasil diverifikasi. Silakan coba lagi."
+                />
+            </div>
 
-            <Form {...store.form()} resetOnSuccess={['password']}>
+            <Form
+                {...store.form()}
+                resetOnSuccess={['password']}
+                disableWhileProcessing
+                noValidate
+                className="grid gap-5"
+            >
                 {({ processing, errors }) => (
-                    <div className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                placeholder="Password"
-                                autoComplete="current-password"
-                                autoFocus
-                            />
+                    <>
+                        <AuthField
+                            name="password"
+                            type="password"
+                            label="Kata sandi"
+                            placeholder="Masukkan kata sandi saat ini"
+                            autoComplete="current-password"
+                            error={errors.password}
+                        />
 
-                            <InputError message={errors.password} />
-                        </div>
-
-                        <div className="flex items-center">
-                            <Button
-                                className="w-full"
-                                disabled={processing}
-                                data-test="confirm-password-button"
-                            >
-                                {processing && <Spinner />}
-                                Confirm password
-                            </Button>
-                        </div>
-                    </div>
+                        <Button
+                            type="submit"
+                            disabled={processing}
+                            data-test="confirm-password-button"
+                            className="h-12 w-full rounded-full text-base"
+                        >
+                            {processing && <Spinner aria-hidden="true" />}
+                            {processing ? 'Memeriksa…' : 'Konfirmasi'}
+                        </Button>
+                    </>
                 )}
             </Form>
         </>
@@ -60,7 +62,7 @@ export default function ConfirmPassword() {
 }
 
 ConfirmPassword.layout = {
-    title: 'Confirm password',
+    title: 'Konfirmasi identitas',
     description:
-        'This is a secure area of the application. Please confirm your password before continuing.',
+        'Untuk keamanan akunmu, konfirmasi identitas sebelum melanjutkan.',
 };
