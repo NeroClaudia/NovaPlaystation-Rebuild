@@ -198,7 +198,7 @@ class TransactionController extends Controller
     {
         return CarbonImmutable::parse($value)
             ->setTimezone('Asia/Jakarta')
-            ->locale('id')
+            ->settings(['locale' => 'id'])
             ->translatedFormat('d M Y, H:i').' WIB';
     }
 }

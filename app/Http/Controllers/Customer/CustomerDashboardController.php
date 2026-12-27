@@ -84,11 +84,11 @@ class CustomerDashboardController extends Controller
                     'device' => $rental->device_name,
 
                     'start' => $start
-                        ->locale('id')
+                        ->settings(['locale' => 'id'])
                         ->translatedFormat('d M Y, H:i').' WIB',
 
                     'deadline' => $end
-                        ->locale('id')
+                        ->settings(['locale' => 'id'])
                         ->translatedFormat('d M Y, H:i').' WIB',
 
                     'overdue' => $end->lessThanOrEqualTo($now)
@@ -162,7 +162,7 @@ class CustomerDashboardController extends Controller
                     'units' => (int) $booking->units,
 
                     'start' => $start
-                        ->locale('id')
+                        ->settings(['locale' => 'id'])
                         ->translatedFormat('d M Y, H:i').' WIB',
 
                     'status' => match ($booking->fulfillment_status) {

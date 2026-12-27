@@ -159,7 +159,7 @@ class RentalHistoryController extends Controller
                     'device' => $rental->device_name,
 
                     'start' => $start
-                        ->locale('id')
+                        ->settings(['locale' => 'id'])
                         ->translatedFormat('d M Y, H:i').' WIB',
 
                     'status' => match ($rental->rental_status) {
