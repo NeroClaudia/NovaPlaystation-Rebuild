@@ -25,6 +25,8 @@ class CustomerDashboardController extends Controller
             'activeRentals' => fn () => $this->activeRentals(
                 $customer->id
             ),
+
+            'upcomingBookings' => fn () => $this->upcomingBookings($customer->id),
         ]);
     }
 
@@ -98,5 +100,93 @@ class CustomerDashboardController extends Controller
                 ];
             })
             ->all();
+    }
+
+    /**
+     * @return array{
+     *     items: array<int, array<string, mixed>>,
+     *     previous: string|null,
+     *     next: string|null
+     * }
+     */
+    private function upcomingBookings(int $customerId): array
+    {
+        $now = CarbonImmutable::now('UTC');
+
+        $bookings = DB::table('bookings as b')
+            ->join(
+                'v_rental as r',
+                'r.booking_id',
+                '=',
+                'b.booking_id'
+            )
+            ->where('b.customer_id', $customerId)
+            ->whereIn('b.fulfillment_status', [
+                FulfillmentStatus::Pending->value,
+                FulfillmentStatus::Confirmed->value,
+                FulfillmentStatus::Shipped->value,
+            ])
+            ->where(
+                'r.rental_status',
+                RentalStatus::Booked->value
+            )
+            ->whereNull('r.returned_at')
+            ->where(
+                'r.start_time',
+                '>',
+                $now->toIso8601String()
+            )
+            ->select([
+                'b.booking_id',
+                'b.booking_code',
+                'b.fulfillment_status',
+            ])
+            ->selectRaw('MIN(r.start_time) AS starts_at')
+            ->selectRaw('COUNT(*) AS units')
+            ->groupBy([
+                'b.booking_id',
+                'b.booking_code',
+                'b.fulfillment_status',
+            ])
+            ->orderBy('starts_at')
+            ->orderBy('b.booking_id')
+            ->simplePaginate(
+                3,
+                ['*'],
+                'upcomingPage'
+            );
+
+        $items = array_map(
+            function (stdClass $booking): array {
+                $start = CarbonImmutable::parse($booking->starts_at)
+                    ->setTimezone('Asia/Jakarta');
+
+                return [
+                    'id' => (int) $booking->booking_id,
+
+                    'code' => $booking->booking_code,
+
+                    'units' => (int) $booking->units,
+
+                    'start' => $start
+                        ->locale('id')
+                        ->translatedFormat('d M Y, H:i').' WIB',
+
+                    'status' => match ($booking->fulfillment_status) {
+                        FulfillmentStatus::Pending->value => 'Menunggu konfirmasi',
+                        FulfillmentStatus::Confirmed->value => 'Dikonfirmasi',
+                        FulfillmentStatus::Shipped->value => 'Sedang diantar',
+                        default => 'Diproses',
+                    },
+                ];
+            },
+            $bookings->items()
+        );
+
+        return [
+            'items' => $items,
+            'previous' => $bookings->previousPageUrl(),
+            'next' => $bookings->nextPageUrl(),
+        ];
     }
 }

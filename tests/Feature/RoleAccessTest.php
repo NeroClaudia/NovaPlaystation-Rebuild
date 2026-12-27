@@ -54,6 +54,9 @@ class RoleAccessTest extends TestCase
                     ->component('customer/dashboard')
                     ->where('auth.user.role', 'customer')
                     ->has('activeRentals', 0)
+                    ->has('upcomingBookings.items', 0)
+                    ->where('upcomingBookings.previous', null)
+                    ->where('upcomingBookings.next', null)
             );
     }
 
@@ -258,6 +261,131 @@ class RoleAccessTest extends TestCase
 
         DB::disableQueryLog();
 
-        $this->assertCount(1, $queries);
+        $this->assertCount(2, $queries);
+    }
+
+    public function test_customer_only_sees_own_upcoming_bookings(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('SQLite fixture required');
+        }
+
+        $customer = User::factory()->customer()->create();
+
+        $otherCustomer = User::factory()->customer()->create();
+
+        DB::table('bookings')->insert([
+            [
+                'booking_id' => 1,
+                'booking_code' => 'TEST0001',
+                'customer_id' => $customer->id,
+                'fulfillment_status' => 'Confirmed',
+            ],
+            [
+                'booking_id' => 2,
+                'booking_code' => 'TEST0002',
+                'customer_id' => $otherCustomer->id,
+                'fulfillment_status' => 'Pending',
+            ],
+            [
+                'booking_id' => 3,
+                'booking_code' => 'TEST0003',
+                'customer_id' => $customer->id,
+                'fulfillment_status' => 'Cancelled',
+            ],
+        ]);
+
+        $start = now()->utc()->addDays(2);
+
+        $end = $start->copy()->addDay();
+
+        $rentals = [];
+
+        foreach ([1, 1, 2, 3] as $index => $bookingId) {
+            $rentals[] = [
+                'rental_id' => $index + 1,
+                'booking_id' => $bookingId,
+                'device_id' => $index + 1,
+                'start_time' => $start->toIso8601String(),
+                'end_time' => $end->toIso8601String(),
+                'rental_status' => 'Booked',
+                'returned_at' => null,
+            ];
+        }
+
+        DB::table('v_rental')->insert($rentals);
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/dashboard')
+                    ->has('upcomingBookings.items', 1)
+                    ->where('upcomingBookings.items.0.code', 'TEST0001')
+                    ->where('upcomingBookings.items.0.units', 2)
+                    ->where('upcomingBookings.items.0.status', 'Dikonfirmasi')
+            );
+    }
+
+    public function test_upcoming_bookings_are_paginated(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('SQLite fixture required.');
+        }
+
+        $customer = User::factory()->customer()->create();
+
+        $bookings = [];
+
+        $rentals = [];
+
+        for ($i = 1; $i <= 5; $i++) {
+            $start = now()->utc()->addDays($i);
+
+            $bookings[] = [
+                'booking_id' => $i,
+                'booking_code' => sprintf('PAGE%04d', $i),
+                'customer_id' => $customer->id,
+                'fulfillment_status' => 'Confirmed',
+            ];
+
+            $rentals[] = [
+                'rental_id' => $i,
+                'booking_id' => $i,
+                'device_id' => $i,
+                'start_time' => $start->toIso8601String(),
+                'end_time' => $start->copy()->addDay()->toIso8601String(),
+                'rental_status' => 'Booked',
+                'returned_at' => null,
+            ];
+        }
+
+        DB::table('bookings')->insert($bookings);
+
+        DB::table('v_rental')->insert($rentals);
+
+        $this->actingAs($customer);
+
+        $this->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->has('upcomingBookings.items', 3)
+                    ->where('upcomingBookings.items.0.code', 'PAGE0001')
+                    ->where('upcomingBookings.previous', null)
+                    ->where('upcomingBookings.next', fn ($url) => is_string($url))
+            );
+
+        $this->get(route('customer.dashboard', [
+            'upcomingPage' => 2,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->has('upcomingBookings.items', 2)
+                    ->where('upcomingBookings.items.0.code', 'PAGE0004')
+                    ->where('upcomingBookings.next', null)
+            );
     }
 }

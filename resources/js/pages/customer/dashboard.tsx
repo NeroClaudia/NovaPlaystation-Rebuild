@@ -4,13 +4,18 @@ import { edit } from '@/routes/profile';
 import ActiveRentals, {
     type ActiveRental,
 } from '@/components/customer/active-rentals';
+import UpcomingBookings, {
+    type UpcomingBookingsData,
+} from '@/components/customer/upcoming-bookings';
 
 type CustomerDashboardProps = {
     activeRentals: ActiveRental[];
+    upcomingBookings: UpcomingBookingsData;
 };
 
 export default function CustomerDashboard({
     activeRentals,
+    upcomingBookings,
 }: CustomerDashboardProps) {
     const { user } = usePage().props.auth;
 
@@ -104,6 +109,8 @@ export default function CustomerDashboard({
                     </section>
                 </div>
                 <ActiveRentals rentals={activeRentals} />
+
+                <UpcomingBookings bookings={upcomingBookings} />
             </div>
         </>
     );
