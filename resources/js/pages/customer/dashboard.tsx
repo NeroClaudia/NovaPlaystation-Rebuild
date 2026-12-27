@@ -1,38 +1,98 @@
-import { Head, usePage } from '@inertiajs/react';
-import type { Auth } from '@/types/auth';
+import { Head, Link, usePage } from '@inertiajs/react';
+import AvailabilityForm from '@/components/customer/availability-form';
+import { edit } from '@/routes/profile';
 
 export default function CustomerDashboard() {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { user } = usePage().props.auth;
+
+    const fields = [
+        ['Nama lengkap', user.name],
+        ['Email', user.email],
+        ['Nomor HP', user.phone || 'Belum diisi'],
+    ];
 
     return (
         <>
-            <Head title="Customer Dashboard" />
+            <Head title="Dashboard" />
 
-            <div className="flex flex-1 flex-col gap-6 p-6">
-                <div>
-                    <h1 className="text-2xl font-semibold">
-                        Customer Dashboard
+            <div className="mx-auto max-w-7xl px-6 py-12 lg:px-12 lg:py-20">
+                <div className="mb-10">
+                    <p className="mb-3 text-xs font-semibold tracking-[0.2em] text-neutral-500 uppercase">
+                        Dashboard
+                    </p>
+
+                    <h1 className="text-4xl font-semibold tracking-tighter wrap-anywhere sm:text-5xl lg:text-6xl">
+                        Halo, {user.name.trim().split(/\s+/)[0]}!
                     </h1>
 
-                    <p className="text-muted-foreground">
-                        Welcome back, {auth.user.name}
+                    <p className="mt-4 text-base text-neutral-500">
+                        Siap main lagi hari ini?
                     </p>
                 </div>
 
-                <div className="rounded-xl border p-6">
-                    <h2 className="mb-4 font-semibold">My Account</h2>
+                <div className="grid items-stretch gap-6 lg:grid-cols-5">
+                    <section className="relative isolate min-w-0 overflow-hidden rounded-3xl bg-black p-6 text-white sm:p-8 lg:col-span-3">
+                        <img
+                            src="/images/novaps/hero-slide-5.png"
+                            alt=""
+                            className="absolute inset-0 -z-10 size-full object-cover opacity-25 grayscale"
+                        />
 
-                    <div className="space-y-3 text-sm">
-                        <p>Name: {auth.user.name}</p>
-                        <p>Email: {auth.user.email}</p>
-                        <p>Phone: {auth.user.phone ?? '-'}</p>
-                    </div>
-                </div>
+                        <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/70 to-transparent" />
 
-                <div className="rounded-xl border p-6">
-                    <p className="text-muted-foreground">
-                        Your PlayStation rentals will appear here.
-                    </p>
+                        <div>
+                            <p className="mb-3 text-xs font-medium tracking-[0.2em] text-neutral-300 uppercase">
+                                Sewa PlayStation
+                            </p>
+
+                            <h2 className="text-3xl font-semibold tracking-tighter sm:text-4xl">
+                                Mau main kapan?
+                            </h2>
+
+                            <p className="mt-3 max-w-md text-sm leading-6 text-neutral-300">
+                                Pilih jadwal sewa untuk melihat harga dan
+                                ketersediaan PS3 dan PS4.
+                            </p>
+                        </div>
+
+                        <AvailabilityForm
+                            schedule={null}
+                            scheduleError={null}
+                            fromDashboard
+                        />
+                    </section>
+
+                    <section className="flex min-w-0 flex-col rounded-3xl border border-neutral-200 p-6 sm:p-8 lg:col-span-2">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-2xl font-semibold tracking-tight">
+                                Profil saya
+                            </h2>
+
+                            <Link
+                                href={edit()}
+                                className="text-sm font-medium underline underline-offset-4"
+                            >
+                                Ubah profil
+                            </Link>
+                        </div>
+
+                        <dl className="mt-6 divide-y divide-neutral-200">
+                            {fields.map(([label, value]) => (
+                                <div
+                                    key={label}
+                                    className="py-4 first:pt-0 last:pb-0"
+                                >
+                                    <dt className="text-sm text-neutral-500">
+                                        {label}
+                                    </dt>
+
+                                    <dd className="mt-1 font-medium wrap-anywhere">
+                                        {value}
+                                    </dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
                 </div>
             </div>
         </>
