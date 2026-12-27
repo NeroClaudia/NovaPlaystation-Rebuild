@@ -1,6 +1,6 @@
 import { router } from '@inertiajs/react';
 import { Gamepad2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export type ActiveRental = {
     id: number;
@@ -9,29 +9,86 @@ export type ActiveRental = {
     start: string;
     deadline: string;
     overdue: boolean;
-    remaining: string;
+    endMs: number;
+    asOfMs: number;
 };
 
 type ActiveRentalsProps = {
     rentals: ActiveRental[];
 };
 
+function timeLabel(rental: ActiveRental, now: number) {
+    const diff = rental.endMs - now;
+
+    if (rental.overdue && diff > 0) {
+        return 'Terlambat';
+    }
+
+    const total = Math.ceil(Math.abs(diff) / 60_000);
+
+    const hours = Math.floor(total / 60);
+
+    const minutes = total % 60;
+
+    const duration = hours
+        ? `${hours} jam ${minutes} menit`
+        : `${minutes} menit`;
+
+    return diff <= 0 ? `Terlambat ${duration}` : `Tersisa ${duration}`;
+}
+
 export default function ActiveRentals({ rentals }: ActiveRentalsProps) {
+    const sync = rentals[0]?.asOfMs;
+
+    const [clock, setClock] = useState(0);
+
+    const now = Math.max(clock, sync ?? 0);
+
     useEffect(() => {
-        if (rentals.length === 0) {
+        if (sync === undefined) {
             return;
         }
 
-        const timer = window.setInterval(() => {
-            if (document.visibilityState === 'visible') {
+        const started = performance.now();
+
+        let loading = false;
+
+        let lastAttempt = 0;
+
+        function tick() {
+            if (document.hidden || sync === undefined) {
+                return;
+            }
+
+            const elapsed = performance.now() - started;
+
+            setClock(sync + elapsed);
+
+            if (elapsed - lastAttempt >= 300_000 && !loading) {
+                loading = true;
+
+                lastAttempt = elapsed;
+
                 router.reload({
                     only: ['activeRentals'],
+
+                    onFinish: () => {
+                        loading = false;
+                    },
                 });
             }
-        }, 60000);
+        }
 
-        return () => window.clearInterval(timer);
-    }, [rentals.length]);
+        const timer = window.setInterval(tick, 15_000);
+
+        document.addEventListener('visibilitychange', tick);
+
+        return () => {
+            window.clearInterval(timer);
+
+            document.removeEventListener('visibilitychange', tick);
+        };
+    }, [sync]);
 
     return (
         <section className="mt-12" aria-labelledby="active-rentals-title">
@@ -116,12 +173,12 @@ export default function ActiveRentals({ rentals }: ActiveRentalsProps) {
                             <div className="lg:text-right">
                                 <span
                                     className={
-                                        rental.overdue
+                                        rental.overdue || now >= rental.endMs
                                             ? 'inline-flex rounded-full bg-black px-4 py-2 text-sm font-medium text-white'
                                             : 'inline-flex rounded-full bg-neutral-100 px-4 py-2 text-sm font-medium text-black'
                                     }
                                 >
-                                    {rental.remaining}
+                                    {timeLabel(rental, now)}
                                 </span>
                             </div>
                         </article>

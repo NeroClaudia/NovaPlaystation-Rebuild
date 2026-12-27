@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Enums\FulfillmentStatus;
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,11 +19,23 @@ class CustomerDashboardController extends Controller
     {
         $customer = $request->user();
 
-        abort_if($customer === null, 401);
+        abort_unless($customer instanceof User, 401);
 
+        return Inertia::render('customer/dashboard', [
+            'activeRentals' => fn () => $this->activeRentals(
+                $customer->id
+            ),
+        ]);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function activeRentals(int $customerId): array
+    {
         $now = CarbonImmutable::now('Asia/Jakarta');
 
-        $activeRentals = DB::table('v_rental as r')
+        return DB::table('v_rental as r')
             ->join(
                 'bookings as b',
                 'b.booking_id',
@@ -35,7 +48,7 @@ class CustomerDashboardController extends Controller
                 '=',
                 'r.device_id'
             )
-            ->where('b.customer_id', $customer->getAuthIdentifier())
+            ->where('b.customer_id', $customerId)
             ->where(
                 'b.fulfillment_status',
                 '<>',
@@ -63,41 +76,27 @@ class CustomerDashboardController extends Controller
                 $end = CarbonImmutable::parse($rental->end_time)
                     ->setTimezone('Asia/Jakarta');
 
-                $overdue = $end->lessThanOrEqualTo($now) || $rental->rental_status === RentalStatus::Overdue->value;
-
-                $minutes = (int) ceil(abs($now->diffInSeconds($end, false)) / 60);
-
-                $hours = intdiv($minutes, 60);
-
-                $minutes %= 60;
-
-                $duration = $hours > 0
-                    ? "{$hours} jam {$minutes} menit"
-                    : "{$minutes} menit";
-
-                $remaining = $overdue
-                    ? ($end->isAfter($now)
-                        ? 'Terlambat'
-                        : "Terlambat {$duration}")
-                    : "Tersisa {$duration}";
-
                 return [
                     'id' => $rental->rental_id,
                     'bookingCode' => $rental->booking_code,
                     'device' => $rental->device_name,
+
                     'start' => $start
                         ->locale('id')
                         ->translatedFormat('d M Y, H:i').' WIB',
+
                     'deadline' => $end
                         ->locale('id')
                         ->translatedFormat('d M Y, H:i').' WIB',
-                    'overdue' => $overdue,
-                    'remaining' => $remaining,
-                ];
-            });
 
-        return Inertia::render('customer/dashboard', [
-            'activeRentals' => $activeRentals,
-        ]);
+                    'overdue' => $end->lessThanOrEqualTo($now)
+                        || $rental->rental_status === RentalStatus::Overdue->value,
+
+                    'endMs' => $end->getTimestamp() * 1000,
+
+                    'asOfMs' => $now->getTimestamp() * 1000,
+                ];
+            })
+            ->all();
     }
 }

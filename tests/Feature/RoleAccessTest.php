@@ -189,6 +189,75 @@ class RoleAccessTest extends TestCase
                     ->has('activeRentals', 1)
                     ->where('activeRentals.0.bookingCode', 'TEST0001')
                     ->where('activeRentals.0.overdue', false)
+                    ->has('activeRentals.0.endMs')
+                    ->has('activeRentals.0.asOfMs')
+                    ->missing('activeRentals.0.remaining')
             );
+    }
+
+    public function test_dashboard_running_query_count_is_constant(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('SQLite fixture required.');
+        }
+
+        $customer = User::factory()->customer()->create();
+
+        $this->actingAs($customer);
+
+        DB::table('bookings')->insert([
+            'booking_id' => 1,
+            'booking_code' => 'PERF0001',
+            'customer_id' => $customer->id,
+            'fulfillment_status' => 'Complete',
+        ]);
+
+        $devices = [];
+
+        $rentals = [];
+
+        for ($i = 1; $i <= 20; $i++) {
+            $devices[] = [
+                'device_id' => $i,
+                'device_name' => "PlayStation {$i}",
+            ];
+
+            $rentals[] = [
+                'rental_id' => $i,
+                'booking_id' => 1,
+                'device_id' => $i,
+                'start_time' => now()->subHour()->toIso8601String(),
+                'end_time' => now()->addHours(23)->toIso8601String(),
+                'rental_status' => 'Rented',
+                'returned_at' => null,
+            ];
+        }
+
+        DB::table('devices')->insert($devices);
+
+        DB::table('v_rental')->insert($rentals);
+
+        DB::enableQueryLog();
+
+        DB::flushQueryLog();
+
+        $this->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->has('activeRentals', 20)
+            );
+
+        $queries = collect(DB::getQueryLog())
+            ->filter(function (array $query): bool {
+                return preg_match(
+                    '/\b(v_rental|devices|bookings|rentals)\b/i',
+                    $query['query']
+                ) === 1;
+            });
+
+        DB::disableQueryLog();
+
+        $this->assertCount(1, $queries);
     }
 }
