@@ -38,11 +38,11 @@ class CreateNewUser implements CreatesNewUsers
         ], [
             'phone.required' => 'Nomor HP wajib diisi.',
 
-            'phone.regex' => 'Format nomor HP tidak valid.',
+            'phone.regex' => 'Masukkan nomor HP yang valid.',
 
             'phone.unique' => 'Nomor HP sudah terdaftar.',
 
-            'role.missing' => 'Role tidak dapat ditentukan saat registrasi.',
+            'role.missing' => 'Jenis akun tidak dapat dipilih saat mendaftar.',
         ])->validate();
 
         $user = new User;

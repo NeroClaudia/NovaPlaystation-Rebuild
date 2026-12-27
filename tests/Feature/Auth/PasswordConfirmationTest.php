@@ -30,4 +30,17 @@ class PasswordConfirmationTest extends TestCase
 
         $response->assertRedirect(route('login'));
     }
+
+    public function test_wrong_password_message_is_in_indonesian(): void
+    {
+        app()->setLocale('id');
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('password.confirm.store'), [
+                'password' => 'wrong-password',
+            ])
+            ->assertSessionHasErrors([
+                'password' => 'Kata sandi yang kamu masukkan salah.',
+            ]);
+    }
 }

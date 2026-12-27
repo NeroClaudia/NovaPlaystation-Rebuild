@@ -1,4 +1,3 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -6,41 +5,49 @@ import { Spinner } from '@/components/ui/spinner';
 import { logout } from '@/routes';
 import { send } from '@/routes/verification';
 
-export default function VerifyEmail({ status }: { status?: string }) {
+type Props = {
+    status?: string | null;
+};
+
+export default function VerifyEmail({ status }: Props) {
     return (
         <>
-            <Head title="Email verification" />
+            <Head title="Verifikasi email" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
-                </div>
+                <p
+                    role="status"
+                    className="mb-5 rounded-xl bg-muted p-4 text-sm"
+                >
+                    Tautan verifikasi baru sudah dikirim. Cek kotak masuk atau
+                    folder spam.
+                </p>
             )}
 
-            <Form {...send.form()} className="space-y-6 text-center">
+            <Form {...send.form()} disableWhileProcessing>
                 {({ processing }) => (
-                    <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            Resend verification email
-                        </Button>
-
-                        <TextLink
-                            href={logout()}
-                            className="mx-auto block text-sm"
-                        >
-                            Log out
-                        </TextLink>
-                    </>
+                    <Button
+                        type="submit"
+                        disabled={processing}
+                        className="h-12 w-full rounded-full text-base"
+                    >
+                        {processing && <Spinner aria-hidden="true" />}
+                        {processing ? 'Mengirim…' : 'Kirim ulang tautan'}
+                    </Button>
                 )}
             </Form>
+
+            <p className="mt-5 text-center text-sm">
+                <TextLink href={logout()} as="button">
+                    Keluar dari akun
+                </TextLink>
+            </p>
         </>
     );
 }
 
 VerifyEmail.layout = {
-    title: 'Email verification',
+    title: 'Verifikasi email',
     description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+        'Buka email dari NovaPS dan klik tautan verifikasi untuk melanjutkan.',
 };

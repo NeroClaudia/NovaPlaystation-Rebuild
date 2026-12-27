@@ -1,133 +1,133 @@
-import { Form, Head, setLayoutProps } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import AuthField from '@/components/auth-field';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
     InputOTP,
     InputOTPGroup,
     InputOTPSlot,
 } from '@/components/ui/input-otp';
+import { Spinner } from '@/components/ui/spinner';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
 
 export default function TwoFactorChallenge() {
-    const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
-    const [code, setCode] = useState<string>('');
+    const [isRecovery, setIsRecovery] = useState(false);
+    const [code, setCode] = useState('');
+    const [recovery, setRecovery] = useState('');
 
-    const authConfigContent = useMemo<{
-        title: string;
-        description: string;
-        toggleText: string;
-    }>(() => {
-        if (showRecoveryInput) {
-            return {
-                title: 'Recovery code',
-                description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
-            };
-        }
-
-        return {
-            title: 'Authentication code',
-            description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
-        };
-    }, [showRecoveryInput]);
-
-    setLayoutProps({
-        title: authConfigContent.title,
-        description: authConfigContent.description,
-    });
-
-    const toggleRecoveryMode = (clearErrors: () => void): void => {
-        setShowRecoveryInput(!showRecoveryInput);
-        clearErrors();
+    function clearInputs() {
         setCode('');
-    };
+        setRecovery('');
+    }
+
+    const ready = isRecovery
+        ? recovery.trim().length > 0
+        : code.length === OTP_MAX_LENGTH;
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title="Verifikasi dua langkah" />
 
-            <div className="space-y-6">
-                <Form
-                    {...store.form()}
-                    className="space-y-4"
-                    resetOnError
-                    resetOnSuccess={!showRecoveryInput}
-                >
-                    {({ errors, processing, clearErrors }) => (
-                        <>
-                            {showRecoveryInput ? (
-                                <>
-                                    <Input
-                                        name="recovery_code"
-                                        type="text"
-                                        placeholder="Enter recovery code"
-                                        autoFocus={showRecoveryInput}
-                                        required
-                                    />
-                                    <InputError
-                                        message={errors.recovery_code}
-                                    />
-                                </>
-                            ) : (
-                                <div className="flex flex-col items-center justify-center space-y-3 text-center">
-                                    <div className="flex w-full items-center justify-center">
-                                        <InputOTP
-                                            name="code"
-                                            maxLength={OTP_MAX_LENGTH}
-                                            value={code}
-                                            onChange={(value) => setCode(value)}
-                                            disabled={processing}
-                                            pattern={REGEXP_ONLY_DIGITS}
-                                            autoFocus
-                                        >
-                                            <InputOTPGroup>
-                                                {Array.from(
-                                                    { length: OTP_MAX_LENGTH },
-                                                    (_, index) => (
-                                                        <InputOTPSlot
-                                                            key={index}
-                                                            index={index}
-                                                        />
-                                                    ),
-                                                )}
-                                            </InputOTPGroup>
-                                        </InputOTP>
-                                    </div>
-                                    <InputError message={errors.code} />
-                                </div>
-                            )}
-
-                            <Button
-                                type="submit"
-                                className="w-full"
-                                disabled={processing}
-                            >
-                                Continue
-                            </Button>
-
-                            <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
-                                <button
-                                    type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
-                                    onClick={() =>
-                                        toggleRecoveryMode(clearErrors)
+            <Form
+                {...store.form()}
+                disableWhileProcessing
+                noValidate
+                onError={clearInputs}
+                onSuccess={clearInputs}
+                className="grid gap-5"
+            >
+                {({ errors, processing, clearErrors }) => (
+                    <>
+                        {isRecovery ? (
+                            <AuthField
+                                name="recovery_code"
+                                label="Kode pemulihan"
+                                placeholder="Masukkan kode yang belum digunakan"
+                                autoComplete="off"
+                                autoCapitalize="none"
+                                spellCheck={false}
+                                value={recovery}
+                                onChange={(event) =>
+                                    setRecovery(event.target.value)
+                                }
+                                error={errors.recovery_code ?? errors.code}
+                            />
+                        ) : (
+                            <div className="grid justify-items-center gap-3 text-center">
+                                <label htmlFor="code" className="text-sm">
+                                    Masukkan {OTP_MAX_LENGTH} digit dari
+                                    aplikasi autentikator.
+                                </label>
+                                <InputOTP
+                                    id="code"
+                                    name="code"
+                                    maxLength={OTP_MAX_LENGTH}
+                                    value={code}
+                                    onChange={setCode}
+                                    pattern={REGEXP_ONLY_DIGITS}
+                                    inputMode="numeric"
+                                    autoComplete="one-time-code"
+                                    disabled={processing}
+                                    aria-invalid={Boolean(errors.code)}
+                                    aria-describedby={
+                                        errors.code ? 'code-error' : undefined
                                     }
                                 >
-                                    {authConfigContent.toggleText}
-                                </button>
+                                    <InputOTPGroup>
+                                        {Array.from(
+                                            { length: OTP_MAX_LENGTH },
+                                            (_, index) => (
+                                                <InputOTPSlot
+                                                    key={index}
+                                                    index={index}
+                                                    className="h-12 w-9 text-lg sm:w-12"
+                                                />
+                                            ),
+                                        )}
+                                    </InputOTPGroup>
+                                </InputOTP>
+                                <InputError
+                                    id="code-error"
+                                    message={errors.code}
+                                    role="alert"
+                                />
                             </div>
-                        </>
-                    )}
-                </Form>
-            </div>
+                        )}
+
+                        <Button
+                            type="submit"
+                            disabled={processing || !ready}
+                            className="h-12 w-full rounded-full text-base"
+                        >
+                            {processing && <Spinner aria-hidden="true" />}
+                            {processing ? 'Memeriksa…' : 'Verifikasi'}
+                        </Button>
+
+                        <button
+                            type="button"
+                            disabled={processing}
+                            className="mx-auto cursor-pointer py-2 text-sm underline underline-offset-4"
+                            onClick={() => {
+                                clearErrors();
+                                clearInputs();
+                                setIsRecovery((current) => !current);
+                            }}
+                        >
+                            {isRecovery
+                                ? 'Gunakan kode autentikasi'
+                                : 'Gunakan kode pemulihan'}
+                        </button>
+                    </>
+                )}
+            </Form>
         </>
     );
 }
+
+TwoFactorChallenge.layout = {
+    title: 'Verifikasi dua langkah',
+    description: 'Selesaikan verifikasi untuk masuk ke akun NovaPS kamu.',
+};
