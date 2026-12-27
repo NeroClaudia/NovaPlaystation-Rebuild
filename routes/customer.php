@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\CustomerDashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([
@@ -10,6 +11,6 @@ Route::middleware([
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
-        Route::inertia('/dashboard', 'customer/dashboard')
+        Route::get('/dashboard', CustomerDashboardController::class)
             ->name('dashboard');
     });

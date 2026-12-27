@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -52,6 +53,7 @@ class RoleAccessTest extends TestCase
                 fn (Assert $page) => $page
                     ->component('customer/dashboard')
                     ->where('auth.user.role', 'customer')
+                    ->has('activeRentals', 0)
             );
     }
 
@@ -99,5 +101,94 @@ class RoleAccessTest extends TestCase
         $this->actingAs($customer)
             ->get(route('customer.dashboard'))
             ->assertRedirect(route('verification.notice'));
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (DB::getDriverName() === 'sqlite') {
+            DB::statement('
+                CREATE TABLE bookings (
+                    booking_id INTEGER PRIMARY KEY,
+                    booking_code TEXT,
+                    customer_id INTEGER,
+                    fulfillment_status TEXT
+                )
+            ');
+
+            DB::statement('
+                CREATE TABLE devices (
+                    device_id INTEGER PRIMARY KEY,
+                    device_name TEXT
+                )
+            ');
+
+            DB::statement('
+                CREATE TABLE v_rental (
+                    rental_id INTEGER PRIMARY KEY,
+                    booking_id INTEGER,
+                    device_id INTEGER,
+                    start_time TEXT,
+                    end_time TEXT,
+                    rental_status TEXT,
+                    returned_at TEXT
+                )
+            ');
+        }
+    }
+
+    public function test_customer_only_sees_own_active_rentals(): void
+    {
+        if (DB::getDriverName() !== 'sqlite') {
+            $this->markTestSkipped('SQLite fixture required.');
+        }
+
+        $customer = User::factory()->customer()->create();
+
+        $otherCustomer = User::factory()->customer()->create();
+
+        DB::table('devices')->insert([
+            'device_id' => 1,
+            'device_name' => 'PlayStation 4',
+        ]);
+
+        DB::table('bookings')->insert([
+            [
+                'booking_id' => 1,
+                'booking_code' => 'TEST0001',
+                'customer_id' => $customer->id,
+                'fulfillment_status' => 'Complete',
+            ],
+            [
+                'booking_id' => 2,
+                'booking_code' => 'TEST0002',
+                'customer_id' => $otherCustomer->id,
+                'fulfillment_status' => 'Complete',
+            ],
+        ]);
+
+        foreach ([1, 2] as $id) {
+            DB::table('v_rental')->insert([
+                'rental_id' => $id,
+                'booking_id' => $id,
+                'device_id' => 1,
+                'start_time' => now()->subHour()->toIso8601String(),
+                'end_time' => now()->addHours(23)->toIso8601String(),
+                'rental_status' => 'Rented',
+                'returned_at' => null,
+            ]);
+        }
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard'))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/dashboard')
+                    ->has('activeRentals', 1)
+                    ->where('activeRentals.0.bookingCode', 'TEST0001')
+                    ->where('activeRentals.0.overdue', false)
+            );
     }
 }

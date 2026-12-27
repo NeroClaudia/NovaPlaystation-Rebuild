@@ -1,8 +1,17 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import AvailabilityForm from '@/components/customer/availability-form';
 import { edit } from '@/routes/profile';
+import ActiveRentals, {
+    type ActiveRental,
+} from '@/components/customer/active-rentals';
 
-export default function CustomerDashboard() {
+type CustomerDashboardProps = {
+    activeRentals: ActiveRental[];
+};
+
+export default function CustomerDashboard({
+    activeRentals,
+}: CustomerDashboardProps) {
     const { user } = usePage().props.auth;
 
     const fields = [
@@ -94,6 +103,7 @@ export default function CustomerDashboard() {
                         </dl>
                     </section>
                 </div>
+                <ActiveRentals rentals={activeRentals} />
             </div>
         </>
     );
