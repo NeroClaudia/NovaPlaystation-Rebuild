@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -21,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+        $this->configureDatabasePerformance();
     }
 
     protected function configureDefaults(): void
@@ -53,6 +55,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define(
             'access-customer',
             fn (User $user): bool => $user->isCustomer()
+        );
+    }
+
+    protected function configureDatabasePerformance(): void
+    {
+        Model::preventLazyLoading(
+            ! $this->app->isProduction()
         );
     }
 }

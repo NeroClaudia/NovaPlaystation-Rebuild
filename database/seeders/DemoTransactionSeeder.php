@@ -10,6 +10,7 @@ use App\Enums\RentalStatus;
 use App\Models\Device;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class DemoTransactionSeeder extends Seeder
 {
@@ -49,16 +50,38 @@ class DemoTransactionSeeder extends Seeder
             ],
         ];
 
-        foreach ($scenarios as $scenario) {
-            $customer = User::where(
+        $customers = User::query()
+            ->whereIn('email', array_unique(
+                array_column($scenarios, 'customer')
+            ))
+            ->get([
+                'id',
                 'email',
-                $scenario['customer']
-            )->firstOrFail();
+                'address',
+            ])
+            ->keyBy('email');
 
-            $device = Device::where(
+        $devices = Device::query()
+            ->whereIn('serial_number', array_unique(
+                array_column($scenarios, 'device')
+            ))
+            ->get([
+                'device_id',
                 'serial_number',
-                $scenario['device']
-            )->firstOrFail();
+                'price_per_day',
+            ])
+            ->keyBy('serial_number');
+
+        foreach ($scenarios as $scenario) {
+            $customer = $customers->get($scenario['customer']);
+
+            $device = $devices->get($scenario['device']);
+
+            if ($customer === null || $device === null) {
+                throw new RuntimeException(
+                    "Data skenario {$scenario['code']} tidak lengkap."
+                );
+            }
 
             $start = $scenario['start'];
 
