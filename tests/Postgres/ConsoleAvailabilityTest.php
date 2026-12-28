@@ -2,6 +2,7 @@
 
 namespace Tests\Postgres;
 
+use App\Models\User;
 use App\Services\ConsoleAvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -201,6 +202,38 @@ class ConsoleAvailabilityTest extends PostgresTestCase
                     ->where('schedule.units.PS3', 1)
                     ->where('schedule.estimates.PS3', null)
                     ->where('scheduleError', null)
+            );
+    }
+
+    public function test_customer_can_check_availability_on_dashboard(): void
+    {
+        $this->withoutVite();
+
+        $customer = User::query()
+            ->where('email', 'customer01@novaps.example')
+            ->firstOrFail();
+
+        $start = CarbonImmutable::now('Asia/Jakarta')
+            ->addDays(14)
+            ->setTime(10, 0);
+
+        $this->actingAs($customer)
+            ->get(route('customer.dashboard', [
+                'start' => $start->format('Y-m-d\TH:i'),
+                'days' => 2,
+                'quantity' => 2,
+            ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/dashboard')
+                    ->where('availability.schedule.days', 2)
+                    ->where('availability.schedule.quantity', 2)
+                    ->has('availability.schedule.units.PS3')
+                    ->has('availability.schedule.units.PS4')
+                    ->has('availability.schedule.estimates.PS3')
+                    ->has('availability.schedule.estimates.PS4')
+                    ->where('availability.scheduleError', null)
             );
     }
 }

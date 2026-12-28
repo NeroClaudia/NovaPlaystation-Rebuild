@@ -49,7 +49,7 @@ class CheckoutController extends Controller
 
         $quantity = $request->integer('quantity');
 
-        if ($start->isPast()) {
+        if ($this->availability->isPastRentalTime($start)) {
             return $this->unavailable(
                 'Waktu mulai sewa sudah terlewati.'
             );
@@ -94,6 +94,12 @@ class CheckoutController extends Controller
 
             'checkout' => [
                 'category' => $category,
+
+                'source' => $request->query('source') === 'dashboard'
+                    ? 'dashboard'
+                    : 'home',
+
+                'startInput' => $start->format('Y-m-d\TH:i'),
 
                 'start' => $this->formatDate($start),
 
@@ -196,7 +202,7 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            if ($start->isPast()) {
+            if ($this->availability->isPastRentalTime($start)) {
                 throw ValidationException::withMessages([
                     'order' => 'Waktu mulai sewa sudah terlewati.',
                 ]);

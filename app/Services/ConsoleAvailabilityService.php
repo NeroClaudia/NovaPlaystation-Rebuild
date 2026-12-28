@@ -13,6 +13,18 @@ use InvalidArgumentException;
 
 class ConsoleAvailabilityService
 {
+    public function isPastRentalTime(
+        CarbonImmutable $startTime
+    ): bool {
+        $now = CarbonImmutable::now('Asia/Jakarta')
+            ->startOfMinute();
+
+        return $startTime
+            ->setTimezone('Asia/Jakarta')
+            ->startOfMinute()
+            ->lessThan($now);
+    }
+
     /**
      * @return Builder<Device>
      */
