@@ -1,5 +1,6 @@
 import { Link, useForm } from '@inertiajs/react';
 import { home } from '@/routes';
+import { dashboard } from '@/routes/customer';
 
 export type Schedule = {
     start: string;
@@ -47,10 +48,21 @@ export default function AvailabilityForm({
                     event.preventDefault();
 
                     if (fromDashboard) {
-                        form.get(`${home().url}#consoles`, {
-                            preserveScroll: false,
-                            preserveState: false,
-                        });
+                        const upcomingPage = new URLSearchParams(
+                            window.location.search,
+                        ).get('upcomingPage');
+
+                        form.get(
+                            dashboard({
+                                query: upcomingPage ? { upcomingPage } : {},
+                            }).url,
+                            {
+                                only: ['availability'],
+                                preserveScroll: true,
+                                preserveState: true,
+                                replace: true,
+                            },
+                        );
 
                         return;
                     }
@@ -129,7 +141,11 @@ export default function AvailabilityForm({
             {scheduleError && (
                 <p
                     role="alert"
-                    className="mt-4 text-sm font-medium text-neutral-700"
+                    className={
+                        fromDashboard
+                            ? 'mt-4 rounded-xl bg-white/10 px-4 py-3 text-sm font-medium text-white'
+                            : 'mt-4 text-sm font-medium text-neutral-700'
+                    }
                 >
                     {scheduleError}
                 </p>
@@ -138,7 +154,11 @@ export default function AvailabilityForm({
             {schedule && (
                 <p
                     role="status"
-                    className="mt-4 text-sm leading-6 text-neutral-600"
+                    className={
+                        fromDashboard
+                            ? 'mt-4 text-sm leading-6 text-neutral-300'
+                            : 'mt-4 text-sm leading-6 text-neutral-600'
+                    }
                 >
                     Hasil untuk {schedule.start.replace('T', ' ')} WIB
                     {' · '}
@@ -150,8 +170,9 @@ export default function AvailabilityForm({
 
             {(schedule || scheduleError) && (
                 <Link
-                    href={home().url}
+                    href={fromDashboard ? dashboard().url : home().url}
                     preserveScroll
+                    preserveState={false}
                     replace
                     className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
                 >

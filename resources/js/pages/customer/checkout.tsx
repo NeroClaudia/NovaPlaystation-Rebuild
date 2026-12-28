@@ -7,6 +7,7 @@ import {
     MapPin,
 } from 'lucide-react';
 import { home } from '@/routes';
+import { dashboard } from '@/routes/customer';
 
 type CheckoutData = {
     category: string;
@@ -19,6 +20,8 @@ type CheckoutData = {
     total: number;
     address: string;
     action: string;
+    source: 'dashboard' | 'home';
+    startInput: string;
 };
 
 type CheckoutProps = {
@@ -76,13 +79,24 @@ export default function Checkout({
         );
     }
 
+    const query = {
+        start: checkout.startInput,
+        days: checkout.days,
+        quantity: checkout.quantity,
+    };
+
+    const backUrl =
+        checkout.source === 'dashboard'
+            ? `${dashboard({ query }).url}#console-results`
+            : `${home({ query }).url}#consoles`;
+
     return (
         <>
             <Head title="Konfirmasi pesanan" />
 
             <div className="mx-auto max-w-7xl px-6 py-12 lg:px-12 lg:py-20">
                 <Link
-                    href={`${home().url}#consoles`}
+                    href={backUrl}
                     className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-black"
                 >
                     <ArrowLeft size={16} aria-hidden="true" />
