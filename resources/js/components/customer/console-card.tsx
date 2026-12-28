@@ -1,4 +1,6 @@
-import { ChevronDown, Gamepad2 } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { ArrowUpRight, ChevronDown, Gamepad2 } from 'lucide-react';
+import { checkout } from '@/routes/customer';
 
 type ConsoleCardProps = {
     consoleItem: {
@@ -13,6 +15,8 @@ type ConsoleCardProps = {
     estimate: string | null;
     index: number;
     total: number;
+    start: string | null;
+    days: number | null;
 };
 
 const rupiah = new Intl.NumberFormat('id-ID', {
@@ -30,6 +34,8 @@ export default function ConsoleCard({
     availableUnits,
     quantity,
     estimate,
+    start,
+    days,
     index,
     total,
 }: ConsoleCardProps) {
@@ -39,6 +45,7 @@ export default function ConsoleCard({
         availableUnits !== null &&
         quantity !== null &&
         availableUnits < quantity;
+    const { auth } = usePage().props;
 
     return (
         <article className="overflow-hidden rounded-3xl border border-neutral-200 transition duration-300 ease-out hover:border-neutral-300 hover:shadow-lg hover:shadow-black/5 motion-safe:hover:-translate-y-1">
@@ -160,6 +167,31 @@ export default function ConsoleCard({
                         ))}
                     </ul>
                 </details>
+
+                {start !== null &&
+                    days !== null &&
+                    quantity !== null &&
+                    estimate !== null &&
+                    !insufficientStock &&
+                    auth.user?.role !== 'admin' && (
+                        <Link
+                            href={checkout({
+                                query: {
+                                    category: consoleItem.model,
+                                    start,
+                                    days,
+                                    quantity,
+                                },
+                            })}
+                            className="mt-7 flex w-full items-center justify-between gap-4 rounded-full bg-black px-6 py-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+                        >
+                            {auth.user
+                                ? `Pilih ${consoleItem.model}`
+                                : 'Masuk untuk menyewa'}
+
+                            <ArrowUpRight size={19} aria-hidden="true" />
+                        </Link>
+                    )}
             </div>
         </article>
     );

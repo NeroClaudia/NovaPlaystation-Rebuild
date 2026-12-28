@@ -83,6 +83,8 @@ export default function Consoles({
                         estimate={
                             schedule?.estimates[consoleItem.model] ?? null
                         }
+                        start={schedule?.start ?? null}
+                        days={schedule?.days ?? null}
                         index={index}
                         total={consoles.length}
                     />
