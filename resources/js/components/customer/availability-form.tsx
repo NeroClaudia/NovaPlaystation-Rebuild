@@ -4,7 +4,9 @@ import { home } from '@/routes';
 export type Schedule = {
     start: string;
     days: number;
+    quantity: number;
     units: Record<string, number>;
+    estimates: Record<string, string | null>;
 };
 
 type AvailabilityFormProps = {
@@ -21,6 +23,7 @@ export default function AvailabilityForm({
     const form = useForm({
         start: schedule?.start ?? '',
         days: String(schedule?.days ?? 1),
+        quantity: String(schedule?.quantity ?? 1),
     });
 
     const inputClass =
@@ -37,8 +40,8 @@ export default function AvailabilityForm({
             <form
                 className={
                     fromDashboard
-                        ? 'grid min-w-0 items-end gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
-                        : 'grid items-end gap-4 md:grid-cols-[2fr_1fr_auto]'
+                        ? 'grid min-w-0 items-end gap-4 sm:grid-cols-2'
+                        : 'grid min-w-0 items-end gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]'
                 }
                 onSubmit={(event) => {
                     event.preventDefault();
@@ -59,7 +62,13 @@ export default function AvailabilityForm({
                     });
                 }}
             >
-                <label className="min-w-0 text-sm font-medium">
+                <label
+                    className={
+                        fromDashboard
+                            ? 'min-w-0 text-sm font-medium sm:col-span-2'
+                            : 'min-w-0 text-sm font-medium'
+                    }
+                >
                     Mulai sewa (WIB)
                     <input
                         type="datetime-local"
@@ -87,6 +96,23 @@ export default function AvailabilityForm({
                     />
                 </label>
 
+                <label className="min-w-0 text-sm font-medium">
+                    Jumlah konsol
+                    <input
+                        type="number"
+                        required
+                        min={1}
+                        max={10}
+                        step={1}
+                        inputMode="numeric"
+                        className={inputClass}
+                        value={form.data.quantity}
+                        onChange={(event) =>
+                            form.setData('quantity', event.target.value)
+                        }
+                    />
+                </label>
+
                 <button
                     type="submit"
                     disabled={form.processing}
@@ -110,10 +136,15 @@ export default function AvailabilityForm({
             )}
 
             {schedule && (
-                <p role="status" className="mt-4 text-sm text-neutral-600">
+                <p
+                    role="status"
+                    className="mt-4 text-sm leading-6 text-neutral-600"
+                >
                     Hasil untuk {schedule.start.replace('T', ' ')} WIB
                     {' · '}
                     {schedule.days} hari
+                    {' · '}
+                    {schedule.quantity} unit
                 </p>
             )}
 

@@ -7,6 +7,7 @@ use App\Models\Device;
 use App\Services\ConsoleAvailabilityService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,10 +21,7 @@ class HomeController extends Controller
         $schedule = null;
         $scheduleError = null;
 
-        $devices = Device::query()
-            ->where('status', DeviceStatus::Available->value);
-
-        if ($request->hasAny(['start', 'days'])) {
+        if ($request->hasAny(['start', 'days', 'quantity'])) {
             $validator = Validator::make(
                 $request->query(),
                 [
@@ -38,15 +36,36 @@ class HomeController extends Controller
                         'min:1',
                         'max:30',
                     ],
+                    'quantity' => [
+                        'sometimes',
+                        'required',
+                        'integer',
+                        'min:1',
+                        'max:10',
+                    ],
                 ],
                 [
                     'start.required' => 'Tanggal dan jam mulai wajib diisi.',
+
                     'start.string' => 'Tanggal sewa tidak valid.',
+
                     'start.date_format' => 'Format tanggal sewa tidak valid.',
+
                     'days.required' => 'Durasi sewa wajib diisi.',
+
                     'days.integer' => 'Durasi sewa harus berupa bilangan bulat.',
+
                     'days.min' => 'Durasi sewa minimal 1 hari.',
+
                     'days.max' => 'Durasi sewa maksimal 30 hari.',
+
+                    'quantity.required' => 'Jumlah konsol wajib diisi.',
+
+                    'quantity.integer' => 'Jumlah konsol harus berupa bilangan bulat.',
+
+                    'quantity.min' => 'Jumlah konsol minimal 1 unit.',
+
+                    'quantity.max' => 'Jumlah konsol maksimal 10 unit.',
                 ]
             );
 
@@ -58,38 +77,103 @@ class HomeController extends Controller
                     'Asia/Jakarta'
                 );
 
-                $days = $request->integer('days');
-
                 if ($start->isPast()) {
                     $scheduleError = 'Waktu mulai sewa sudah terlewati.';
                 } else {
-                    $devices = $availabilityService
-                        ->availableDevices($start, $days);
-
                     $schedule = [
                         'start' => $start->format('Y-m-d\TH:i'),
-                        'days' => $days,
+                        'days' => $request->integer('days'),
+                        'quantity' => $request->integer('quantity', 1),
                     ];
                 }
             }
         }
 
-        $catalog = $devices
-            ->whereIn('category', ['PS3', 'PS4'])
-            ->select('category')
-            ->selectRaw('MIN(price_per_day) AS price_per_day')
-            ->selectRaw('COUNT(*) AS available_units')
-            ->groupBy('category')
-            ->get();
+        if ($schedule === null) {
+            $prices = Device::query()
+                ->where('status', DeviceStatus::Available->value)
+                ->whereIn('category', ['PS3', 'PS4'])
+                ->select('category')
+                ->selectRaw('MIN(price_per_day) AS price_per_day')
+                ->groupBy('category')
+                ->get()
+                ->pluck('price_per_day', 'category');
+        } else {
+            $start = CarbonImmutable::parse(
+                $schedule['start'],
+                'Asia/Jakarta'
+            );
 
-        $prices = $catalog->pluck('price_per_day', 'category');
+            $days = $schedule['days'];
+            $quantity = $schedule['quantity'];
 
-        $units = $catalog->pluck('available_units', 'category');
+            $rankedDevices = $availabilityService
+                ->availableDevices($start, $days)
+                ->whereIn('category', ['PS3', 'PS4'])
+                ->select([
+                    'category',
+                    'price_per_day',
+                ])
+                ->selectRaw('
+                    ROW_NUMBER() OVER (
+                        PARTITION BY category
+                        ORDER BY price_per_day, device_id
+                    ) AS unit_rank
+                ');
 
-        if ($schedule !== null) {
+            $catalog = DB::query()
+                ->fromSub($rankedDevices->toBase(), 'ranked')
+                ->select('category')
+                ->selectRaw('MIN(price_per_day) AS price_per_day')
+                ->selectRaw('COUNT(*) AS available_units')
+                ->selectRaw(
+                    '
+                    CASE
+                        WHEN COUNT(*) >= ?
+                        THEN CAST(
+                            SUM(
+                                CASE
+                                    WHEN unit_rank <= ?
+                                    THEN price_per_day
+                                    ELSE 0
+                                END
+                            ) * CAST(? AS INTEGER)
+                            AS TEXT
+                        )
+                    END AS estimate
+                    ',
+                    [
+                        $quantity,
+                        $quantity,
+                        $days,
+                    ]
+                )
+                ->groupBy('category')
+                ->get();
+
+            $prices = $catalog->pluck(
+                'price_per_day',
+                'category'
+            );
+
+            $units = $catalog->pluck(
+                'available_units',
+                'category'
+            );
+
+            $estimates = $catalog->pluck(
+                'estimate',
+                'category'
+            );
+
             $schedule['units'] = [
                 'PS3' => (int) $units->get('PS3', 0),
                 'PS4' => (int) $units->get('PS4', 0),
+            ];
+
+            $schedule['estimates'] = [
+                'PS3' => $estimates->get('PS3'),
+                'PS4' => $estimates->get('PS4'),
             ];
         }
 
@@ -98,7 +182,9 @@ class HomeController extends Controller
                 'PS3' => $prices->get('PS3'),
                 'PS4' => $prices->get('PS4'),
             ],
+
             'schedule' => $schedule,
+
             'scheduleError' => $scheduleError,
         ]);
     }

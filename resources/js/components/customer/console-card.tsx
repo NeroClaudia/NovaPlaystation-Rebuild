@@ -1,4 +1,6 @@
-import { ChevronDown, Gamepad2 } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { ArrowUpRight, ChevronDown, Gamepad2 } from 'lucide-react';
+import { checkout } from '@/routes/customer';
 
 type ConsoleCardProps = {
     consoleItem: {
@@ -9,8 +11,12 @@ type ConsoleCardProps = {
     };
     startingPrice: string | null;
     availableUnits: number | null;
+    quantity: number | null;
+    estimate: string | null;
     index: number;
     total: number;
+    start: string | null;
+    days: number | null;
 };
 
 const rupiah = new Intl.NumberFormat('id-ID', {
@@ -26,11 +32,20 @@ export default function ConsoleCard({
     consoleItem,
     startingPrice,
     availableUnits,
+    quantity,
+    estimate,
+    start,
+    days,
     index,
     total,
 }: ConsoleCardProps) {
     const position = String(index + 1).padStart(2, '0');
     const count = String(total).padStart(2, '0');
+    const insufficientStock =
+        availableUnits !== null &&
+        quantity !== null &&
+        availableUnits < quantity;
+    const { auth } = usePage().props;
 
     return (
         <article className="overflow-hidden rounded-3xl border border-neutral-200 transition duration-300 ease-out hover:border-neutral-300 hover:shadow-lg hover:shadow-black/5 motion-safe:hover:-translate-y-1">
@@ -86,6 +101,42 @@ export default function ConsoleCard({
                     </p>
                 )}
 
+                {quantity !== null && (
+                    <div className="mt-6 rounded-2xl bg-neutral-100 p-5">
+                        {insufficientStock ? (
+                            <>
+                                <p className="text-sm font-semibold">
+                                    Stok belum mencukupi
+                                </p>
+
+                                <p className="mt-2 text-sm leading-6 text-neutral-500">
+                                    Kurangi jumlah konsol atau pilih jadwal sewa
+                                    yang lain.
+                                </p>
+                            </>
+                        ) : estimate !== null ? (
+                            <>
+                                <p className="text-sm text-neutral-500">
+                                    Estimasi biaya sewa
+                                </p>
+
+                                <p className="mt-2 text-3xl font-semibold tracking-tighter wrap-anywhere">
+                                    {rupiah.format(Number(estimate))}
+                                </p>
+
+                                <p className="mt-2 text-xs leading-5 text-neutral-500">
+                                    Untuk {quantity} unit selama durasi yang
+                                    dipilih. Belum termasuk ongkos kirim.
+                                </p>
+                            </>
+                        ) : (
+                            <p className="text-sm text-neutral-500">
+                                Estimasi biaya belum tersedia.
+                            </p>
+                        )}
+                    </div>
+                )}
+
                 <p className="mt-3 text-sm leading-6 text-neutral-500">
                     {consoleItem.description}
                 </p>
@@ -116,6 +167,31 @@ export default function ConsoleCard({
                         ))}
                     </ul>
                 </details>
+
+                {start !== null &&
+                    days !== null &&
+                    quantity !== null &&
+                    estimate !== null &&
+                    !insufficientStock &&
+                    auth.user?.role !== 'admin' && (
+                        <Link
+                            href={checkout({
+                                query: {
+                                    category: consoleItem.model,
+                                    start,
+                                    days,
+                                    quantity,
+                                },
+                            })}
+                            className="mt-7 flex w-full items-center justify-between gap-4 rounded-full bg-black px-6 py-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+                        >
+                            {auth.user
+                                ? `Pilih ${consoleItem.model}`
+                                : 'Masuk untuk menyewa'}
+
+                            <ArrowUpRight size={19} aria-hidden="true" />
+                        </Link>
+                    )}
             </div>
         </article>
     );

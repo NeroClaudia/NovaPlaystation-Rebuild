@@ -119,4 +119,46 @@ class HomePageTest extends TestCase
                     )
             );
     }
+
+    public function test_zero_console_quantity_is_rejected(): void
+    {
+        $this->get(route('home', [
+            'start' => now('Asia/Jakarta')
+                ->addDays(7)
+                ->format('Y-m-d\TH:i'),
+            'days' => 2,
+            'quantity' => 0,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule', null)
+                    ->where(
+                        'scheduleError',
+                        'Jumlah konsol minimal 1 unit.'
+                    )
+            );
+    }
+
+    public function test_excessive_console_quantity_is_rejected(): void
+    {
+        $this->get(route('home', [
+            'start' => now('Asia/Jakarta')
+                ->addDays(7)
+                ->format('Y-m-d\TH:i'),
+            'days' => 2,
+            'quantity' => 11,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule', null)
+                    ->where(
+                        'scheduleError',
+                        'Jumlah konsol maksimal 10 unit.'
+                    )
+            );
+    }
 }
