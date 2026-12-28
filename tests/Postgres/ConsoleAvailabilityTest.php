@@ -122,4 +122,85 @@ class ConsoleAvailabilityTest extends PostgresTestCase
                     ->where('scheduleError', null)
             );
     }
+
+    public function test_estimate_uses_cheapest_available_devices(): void
+    {
+        $this->withoutVite();
+
+        DB::table('devices')
+            ->where('category', 'PS3')
+            ->update([
+                'status' => 'Maintenance',
+            ]);
+
+        foreach ([
+            'DEMO-PS3-003' => 30000,
+            'DEMO-PS3-004' => 35000,
+            'DEMO-PS3-005' => 40000,
+        ] as $serial => $price) {
+            DB::table('devices')
+                ->where('serial_number', $serial)
+                ->update([
+                    'status' => 'Available',
+                    'price_per_day' => $price,
+                ]);
+        }
+
+        $start = CarbonImmutable::now('Asia/Jakarta')
+            ->addDays(7)
+            ->setTime(10, 0);
+
+        $this->get(route('home', [
+            'start' => $start->format('Y-m-d\TH:i'),
+            'days' => 3,
+            'quantity' => 2,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule.units.PS3', 3)
+                    ->where('schedule.quantity', 2)
+                    ->where(
+                        'schedule.estimates.PS3',
+                        fn ($value) => (float) $value === 195000.0
+                    )
+                    ->where('scheduleError', null)
+            );
+    }
+
+    public function test_insufficient_stock_returns_no_estimate(): void
+    {
+        $this->withoutVite();
+
+        DB::table('devices')
+            ->where('category', 'PS3')
+            ->update([
+                'status' => 'Maintenance',
+            ]);
+
+        DB::table('devices')
+            ->where('serial_number', 'DEMO-PS3-003')
+            ->update([
+                'status' => 'Available',
+            ]);
+
+        $start = CarbonImmutable::now('Asia/Jakarta')
+            ->addDays(7)
+            ->setTime(10, 0);
+
+        $this->get(route('home', [
+            'start' => $start->format('Y-m-d\TH:i'),
+            'days' => 2,
+            'quantity' => 3,
+        ]))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('welcome')
+                    ->where('schedule.units.PS3', 1)
+                    ->where('schedule.estimates.PS3', null)
+                    ->where('scheduleError', null)
+            );
+    }
 }

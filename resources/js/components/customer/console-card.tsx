@@ -9,6 +9,8 @@ type ConsoleCardProps = {
     };
     startingPrice: string | null;
     availableUnits: number | null;
+    quantity: number | null;
+    estimate: string | null;
     index: number;
     total: number;
 };
@@ -26,11 +28,17 @@ export default function ConsoleCard({
     consoleItem,
     startingPrice,
     availableUnits,
+    quantity,
+    estimate,
     index,
     total,
 }: ConsoleCardProps) {
     const position = String(index + 1).padStart(2, '0');
     const count = String(total).padStart(2, '0');
+    const insufficientStock =
+        availableUnits !== null &&
+        quantity !== null &&
+        availableUnits < quantity;
 
     return (
         <article className="overflow-hidden rounded-3xl border border-neutral-200 transition duration-300 ease-out hover:border-neutral-300 hover:shadow-lg hover:shadow-black/5 motion-safe:hover:-translate-y-1">
@@ -84,6 +92,42 @@ export default function ConsoleCard({
                             ? 'Harga belum tersedia'
                             : `Mulai ${rupiah.format(Number(startingPrice))} / hari`}
                     </p>
+                )}
+
+                {quantity !== null && (
+                    <div className="mt-6 rounded-2xl bg-neutral-100 p-5">
+                        {insufficientStock ? (
+                            <>
+                                <p className="text-sm font-semibold">
+                                    Stok belum mencukupi
+                                </p>
+
+                                <p className="mt-2 text-sm leading-6 text-neutral-500">
+                                    Kurangi jumlah konsol atau pilih jadwal sewa
+                                    yang lain.
+                                </p>
+                            </>
+                        ) : estimate !== null ? (
+                            <>
+                                <p className="text-sm text-neutral-500">
+                                    Estimasi biaya sewa
+                                </p>
+
+                                <p className="mt-2 text-3xl font-semibold tracking-tighter wrap-anywhere">
+                                    {rupiah.format(Number(estimate))}
+                                </p>
+
+                                <p className="mt-2 text-xs leading-5 text-neutral-500">
+                                    Untuk {quantity} unit selama durasi yang
+                                    dipilih. Belum termasuk ongkos kirim.
+                                </p>
+                            </>
+                        ) : (
+                            <p className="text-sm text-neutral-500">
+                                Estimasi biaya belum tersedia.
+                            </p>
+                        )}
+                    </div>
                 )}
 
                 <p className="mt-3 text-sm leading-6 text-neutral-500">
