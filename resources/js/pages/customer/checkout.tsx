@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { home } from '@/routes';
 import { dashboard } from '@/routes/customer';
+import { useCallback, useState } from 'react';
+import CheckoutCountdown from '@/components/customer/checkout-countdown';
 
 type CheckoutData = {
     category: string;
@@ -22,6 +24,9 @@ type CheckoutData = {
     action: string;
     source: 'dashboard' | 'home';
     startInput: string;
+    expiresAt: string;
+    expiresAtMs: number;
+    serverNowMs: number;
 };
 
 type CheckoutProps = {
@@ -49,6 +54,18 @@ export default function Checkout({
     const form = useForm({
         address: checkout?.address ?? '',
     });
+
+    const [expiredAction, setExpiredAction] = useState<string | null>(null);
+
+    const action = checkout?.action;
+
+    const handleExpire = useCallback(() => {
+        if (action) {
+            setExpiredAction(action);
+        }
+    }, [action]);
+
+    const expired = action !== undefined && expiredAction === action;
 
     if (!checkout) {
         return (
@@ -125,6 +142,10 @@ export default function Checkout({
                     onSubmit={(event) => {
                         event.preventDefault();
 
+                        if (expired || form.processing) {
+                            return;
+                        }
+
                         form.post(checkout.action, {
                             preserveScroll: true,
                         });
@@ -157,7 +178,7 @@ export default function Checkout({
                             <dl className="mt-7 grid gap-5 border-t border-neutral-200 pt-6 sm:grid-cols-2">
                                 <div>
                                     <dt className="text-sm text-neutral-500">
-                                        Mulai sewa
+                                        Jadwal mulai sewa
                                     </dt>
 
                                     <dd className="mt-2 text-sm font-semibold">
@@ -167,7 +188,7 @@ export default function Checkout({
 
                                 <div>
                                     <dt className="text-sm text-neutral-500">
-                                        Batas pengembalian
+                                        Perkiraan pengembalian
                                     </dt>
 
                                     <dd className="mt-2 text-sm font-semibold">
@@ -250,6 +271,13 @@ export default function Checkout({
                     </div>
 
                     <aside className="min-w-0 rounded-3xl bg-black p-6 text-white sm:p-8 lg:sticky lg:top-28 lg:col-span-2">
+                        <CheckoutCountdown
+                            key={checkout.action}
+                            expiresAtMs={checkout.expiresAtMs}
+                            serverNowMs={checkout.serverNowMs}
+                            onExpire={handleExpire}
+                        />
+
                         <h2 className="text-2xl font-semibold tracking-tighter">
                             Ringkasan pesanan
                         </h2>
@@ -309,23 +337,59 @@ export default function Checkout({
                             </p>
                         )}
 
-                        <button
-                            type="submit"
-                            disabled={form.processing}
-                            className="mt-8 flex w-full cursor-pointer items-center justify-between gap-4 rounded-full bg-white px-6 py-4 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            {form.processing
-                                ? 'Memproses pesanan…'
-                                : 'Buat pesanan'}
+                        {expired ? (
+                            <div className="mt-8">
+                                <p
+                                    role="alert"
+                                    className="mb-4 text-sm leading-6 text-neutral-300"
+                                >
+                                    Waktu checkout sudah habis. Periksa kembali
+                                    ketersediaan konsol untuk melanjutkan.
+                                </p>
 
-                            <ArrowRight size={19} aria-hidden="true" />
-                        </button>
+                                <Link
+                                    href={
+                                        checkout.source === 'dashboard'
+                                            ? `${dashboard().url}#booking`
+                                            : `${home().url}#consoles`
+                                    }
+                                    className="flex w-full items-center justify-between gap-4 rounded-full bg-white px-6 py-4 text-sm font-semibold text-black hover:bg-neutral-200"
+                                >
+                                    Pilih jadwal kembali
+                                    <ArrowRight size={19} aria-hidden="true" />
+                                </Link>
+                            </div>
+                        ) : (
+                            <button
+                                type="submit"
+                                disabled={form.processing}
+                                className="mt-8 flex w-full cursor-pointer items-center justify-between gap-4 rounded-full bg-white px-6 py-4 text-sm font-semibold text-black transition-colors hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {form.processing
+                                    ? 'Memproses pesanan…'
+                                    : 'Buat pesanan'}
 
-                        <p className="mt-5 text-xs leading-5 text-neutral-400">
-                            Selesaikan pesanan dalam 15 menit dan sebelum jadwal
-                            sewa terlewati. Stok akan diperiksa kembali saat
-                            pesanan dibuat.
-                        </p>
+                                <ArrowRight size={19} aria-hidden="true" />
+                            </button>
+                        )}
+
+                        <div className="mt-5 space-y-3 text-xs leading-5 text-neutral-400">
+                            <p>
+                                Konfirmasikan pesanan sebelum{' '}
+                                {checkout.expiresAt}.
+                            </p>
+
+                            <p>
+                                Jika jadwal mulai terlewati selama checkout,
+                                waktu sewa akan disesuaikan saat pesanan dibuat
+                                tanpa mengurangi durasi sewa.
+                            </p>
+
+                            <p>
+                                Stok dan biaya sewa akan diperiksa kembali
+                                sebelum pesanan disimpan.
+                            </p>
+                        </div>
                     </aside>
                 </form>
             </div>
