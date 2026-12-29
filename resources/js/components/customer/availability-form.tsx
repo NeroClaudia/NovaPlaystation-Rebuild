@@ -1,31 +1,22 @@
-import { Link, useForm } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import type { AvailabilitySearch } from '@/hooks/use-availability-search';
 import { home } from '@/routes';
 import { dashboard } from '@/routes/customer';
 
-export type Schedule = {
-    start: string;
-    days: number;
-    quantity: number;
-    units: Record<string, number>;
-    estimates: Record<string, string | null>;
-};
+export type { Schedule } from '@/hooks/use-availability-search';
 
 type AvailabilityFormProps = {
-    schedule: Schedule | null;
+    search: AvailabilitySearch;
     scheduleError: string | null;
     fromDashboard?: boolean;
 };
 
 export default function AvailabilityForm({
-    schedule,
+    search,
     scheduleError,
     fromDashboard = false,
 }: AvailabilityFormProps) {
-    const form = useForm({
-        start: schedule?.start ?? '',
-        days: String(schedule?.days ?? 1),
-        quantity: String(schedule?.quantity ?? 1),
-    });
+    const { form, schedule, changed, hasResult } = search;
 
     const inputClass =
         'mt-2 block w-full min-w-0 rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base text-black [color-scheme:light] focus:border-black focus:ring-1 focus:ring-black focus:outline-none';
@@ -61,6 +52,30 @@ export default function AvailabilityForm({
                                 preserveScroll: true,
                                 preserveState: true,
                                 replace: true,
+
+                                onFinish: () => {
+                                    window.requestAnimationFrame(() => {
+                                        const results =
+                                            document.getElementById(
+                                                'console-results',
+                                            );
+
+                                        if (!results) {
+                                            return;
+                                        }
+
+                                        const reduceMotion = window.matchMedia(
+                                            '(prefers-reduced-motion: reduce)',
+                                        ).matches;
+
+                                        results.scrollIntoView({
+                                            behavior: reduceMotion
+                                                ? 'auto'
+                                                : 'smooth',
+                                            block: 'start',
+                                        });
+                                    });
+                                },
                             },
                         );
 
@@ -134,9 +149,27 @@ export default function AvailabilityForm({
                             : 'rounded-full bg-black px-6 py-3 font-medium text-white transition duration-300 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-95'
                     }
                 >
-                    {form.processing ? 'Memeriksa…' : 'Cek ketersediaan'}
+                    {form.processing
+                        ? 'Memeriksa…'
+                        : changed
+                          ? 'Perbarui ketersediaan'
+                          : 'Cek ketersediaan'}
                 </button>
             </form>
+
+            {changed && !form.processing && (
+                <p
+                    role="status"
+                    className={
+                        fromDashboard
+                            ? 'mt-4 rounded-xl bg-white/10 px-4 py-3 text-sm leading-6 text-white'
+                            : 'mt-4 rounded-xl bg-white px-4 py-3 text-sm leading-6 text-neutral-700'
+                    }
+                >
+                    Jadwal atau jumlah konsol berubah. Cek kembali ketersediaan
+                    untuk memperbarui harga.
+                </p>
+            )}
 
             {scheduleError && (
                 <p
@@ -168,7 +201,7 @@ export default function AvailabilityForm({
                 </p>
             )}
 
-            {(schedule || scheduleError) && (
+            {(hasResult || scheduleError) && (
                 <Link
                     href={fromDashboard ? dashboard().url : home().url}
                     preserveScroll

@@ -19,6 +19,7 @@ import UpcomingBookings, {
 } from '@/components/customer/upcoming-bookings';
 import { history as rentalHistory } from '@/routes/customer';
 import { edit } from '@/routes/profile';
+import { useAvailabilitySearch } from '@/hooks/use-availability-search';
 
 type CustomerDashboardProps = {
     activeRentals: ActiveRental[];
@@ -53,6 +54,8 @@ export default function CustomerDashboard({
     availability,
 }: CustomerDashboardProps) {
     const { user } = usePage().props.auth;
+
+    const search = useAvailabilitySearch(availability.schedule);
 
     const fields = [
         ['Nama lengkap', user.name],
@@ -150,7 +153,7 @@ export default function CustomerDashboard({
                             </h3>
 
                             <AvailabilityForm
-                                schedule={availability.schedule}
+                                search={search}
                                 scheduleError={availability.scheduleError}
                                 fromDashboard
                             />
@@ -158,8 +161,8 @@ export default function CustomerDashboard({
                     </div>
                 </section>
 
-                {availability.schedule && (
-                    <DashboardConsoleOptions schedule={availability.schedule} />
+                {search.schedule && (
+                    <DashboardConsoleOptions schedule={search.schedule} />
                 )}
 
                 <ActiveRentals rentals={activeRentals} />

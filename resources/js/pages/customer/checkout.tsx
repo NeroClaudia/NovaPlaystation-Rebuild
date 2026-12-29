@@ -27,6 +27,7 @@ type CheckoutData = {
 type CheckoutProps = {
     checkout: CheckoutData | null;
     unavailable: string | null;
+    retryUrl?: string;
     errors: {
         order?: string;
     };
@@ -42,6 +43,7 @@ const rupiah = new Intl.NumberFormat('id-ID', {
 export default function Checkout({
     checkout,
     unavailable,
+    retryUrl,
     errors,
 }: CheckoutProps) {
     const form = useForm({
@@ -68,7 +70,7 @@ export default function Checkout({
                     <p className="mt-4 text-neutral-500">{unavailable}</p>
 
                     <Link
-                        href={`${home().url}#consoles`}
+                        href={retryUrl ?? `${dashboard().url}#booking`}
                         className="mt-8 inline-flex items-center gap-3 rounded-full bg-black px-6 py-3 text-sm font-medium text-white"
                     >
                         Pilih jadwal lain
@@ -320,8 +322,9 @@ export default function Checkout({
                         </button>
 
                         <p className="mt-5 text-xs leading-5 text-neutral-400">
-                            Stok akan diperiksa kembali saat pesanan dibuat.
-                            Halaman konfirmasi ini berlaku selama 15 menit.
+                            Selesaikan pesanan dalam 15 menit dan sebelum jadwal
+                            sewa terlewati. Stok akan diperiksa kembali saat
+                            pesanan dibuat.
                         </p>
                     </aside>
                 </form>

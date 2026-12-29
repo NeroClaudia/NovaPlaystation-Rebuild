@@ -21,7 +21,7 @@ class CheckoutController extends Controller
         private readonly ConsoleAvailabilityService $availability
     ) {}
 
-    public function show(Request $request): Response|RedirectResponse
+    public function show(Request $request): Response
     {
         $customer = $request->user();
 
@@ -35,7 +35,9 @@ class CheckoutController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return to_route('home');
+            return $this->unavailable(
+                'Informasi pesanan tidak valid. Silakan pilih jadwal kembali.'
+            );
         }
 
         $category = $request->string('category')->toString();
@@ -361,9 +363,18 @@ class CheckoutController extends Controller
 
     private function unavailable(string $message): Response
     {
+        $request = request();
+
+        $fromDashboard = $request->query('source') === 'dashboard';
+
+        $retryUrl = $fromDashboard
+            ? route('customer.dashboard').'#booking'
+            : route('home').'#consoles';
+
         return Inertia::render('customer/checkout', [
             'checkout' => null,
             'unavailable' => $message,
+            'retryUrl' => $retryUrl,
         ]);
     }
 }

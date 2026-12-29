@@ -157,4 +157,55 @@ class CustomerCheckoutTest extends PostgresTestCase
             'quantity' => 2,
         ];
     }
+
+    public function test_unavailable_checkout_returns_to_dashboard(): void
+    {
+        DB::table('devices')
+            ->where('category', 'PS3')
+            ->update([
+                'status' => 'Maintenance',
+            ]);
+
+        $schedule = $this->schedule();
+
+        $schedule['source'] = 'dashboard';
+
+        $this->actingAs($this->customer())
+            ->get(route('customer.checkout', $schedule))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/checkout')
+                    ->where('checkout', null)
+                    ->where(
+                        'retryUrl',
+                        route('customer.dashboard').'#booking'
+                    )
+            );
+    }
+
+    public function test_unavailable_checkout_returns_to_homepage(): void
+    {
+        DB::table('devices')
+            ->where('category', 'PS3')
+            ->update([
+                'status' => 'Maintenance',
+            ]);
+
+        $this->actingAs($this->customer())
+            ->get(route(
+                'customer.checkout',
+                $this->schedule()
+            ))
+            ->assertOk()
+            ->assertInertia(
+                fn (Assert $page) => $page
+                    ->component('customer/checkout')
+                    ->where('checkout', null)
+                    ->where(
+                        'retryUrl',
+                        route('home').'#consoles'
+                    )
+            );
+    }
 }
