@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ConsoleAvailabilityService;
+use App\Services\RentalTimeService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,8 @@ use Inertia\Response;
 class CheckoutController extends Controller
 {
     public function __construct(
-        private readonly ConsoleAvailabilityService $availability
+        private readonly ConsoleAvailabilityService $availability,
+        private readonly RentalTimeService $time
     ) {}
 
     public function show(Request $request): Response
@@ -42,20 +44,25 @@ class CheckoutController extends Controller
 
         $category = $request->string('category')->toString();
 
-        $start = CarbonImmutable::parse(
-            $request->string('start')->toString(),
-            'Asia/Jakarta'
+        $requestedStart = $this->time->parse(
+            $request->string('start')->toString()
         );
 
         $days = $request->integer('days');
 
         $quantity = $request->integer('quantity');
 
-        if ($this->availability->isPastRentalTime($start)) {
+        if (! $this->time->canOpenCheckout($requestedStart)) {
             return $this->unavailable(
-                'Waktu mulai sewa sudah terlewati.'
+                'Jadwal yang dipilih sudah terlalu lama. Silakan periksa kembali ketersediaan konsol.'
             );
         }
+
+        $start = $this->time->effectiveStart(
+            $requestedStart
+        );
+
+        $expiresAt = $this->time->checkoutExpiresAt();
 
         $devices = $this->selectDevices(
             $category,
@@ -78,11 +85,11 @@ class CheckoutController extends Controller
 
         $action = URL::temporarySignedRoute(
             'customer.placeOrder',
-            now()->addMinutes(15),
+            $expiresAt,
             [
                 'customer' => $customer->id,
                 'category' => $category,
-                'start' => $start->format('Y-m-d\TH:i'),
+                'start' => $start->toIso8601String(),
                 'days' => $days,
                 'quantity' => $quantity,
                 'subtotal' => $subtotal,
@@ -103,9 +110,9 @@ class CheckoutController extends Controller
 
                 'startInput' => $start->format('Y-m-d\TH:i'),
 
-                'start' => $this->formatDate($start),
+                'start' => $this->time->format($start),
 
-                'end' => $this->formatDate($end),
+                'end' => $this->time->format($end),
 
                 'days' => $days,
 
@@ -120,6 +127,12 @@ class CheckoutController extends Controller
                 'address' => $customer->address ?? '',
 
                 'action' => $action,
+
+                'expiresAt' => $this->time->format($expiresAt),
+
+                'expiresAtMs' => $expiresAt->getTimestamp() * 1000,
+
+                'serverNowMs' => $this->time->now()->getTimestamp() * 1000,
             ],
         ]);
     }
@@ -157,9 +170,8 @@ class CheckoutController extends Controller
 
         $category = (string) $request->query('category');
 
-        $start = CarbonImmutable::parse(
-            (string) $request->query('start'),
-            'Asia/Jakarta'
+        $start = $this->time->parse(
+            (string) $request->query('start')
         );
 
         $days = (int) $request->query('days');
@@ -204,11 +216,7 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            if ($this->availability->isPastRentalTime($start)) {
-                throw ValidationException::withMessages([
-                    'order' => 'Waktu mulai sewa sudah terlewati.',
-                ]);
-            }
+            $start = $this->time->effectiveStart($start);
 
             $devices = $this->selectDevices(
                 $category,

@@ -13,17 +13,7 @@ use InvalidArgumentException;
 
 class ConsoleAvailabilityService
 {
-    public function isPastRentalTime(
-        CarbonImmutable $startTime
-    ): bool {
-        $now = CarbonImmutable::now('Asia/Jakarta')
-            ->startOfMinute();
-
-        return $startTime
-            ->setTimezone('Asia/Jakarta')
-            ->startOfMinute()
-            ->lessThan($now);
-    }
+    public function __construct(private readonly RentalTimeService $time) {}
 
     /**
      * @return Builder<Device>
@@ -55,7 +45,7 @@ class ConsoleAvailabilityService
 
                     OR (
                         r.rental_status = ?
-                        AND r.end_time <= CURRENT_TIMESTAMP
+                        AND r.end_time <= ?
                     )
 
                     OR (
@@ -75,6 +65,9 @@ class ConsoleAvailabilityService
                 [
                     RentalStatus::Overdue->value,
                     RentalStatus::Rented->value,
+                    $this->time->now()
+                        ->utc()
+                        ->toIso8601String(),
                     RentalStatus::Rented->value,
                     RentalStatus::Booked->value,
                     FulfillmentStatus::Cancelled->value,

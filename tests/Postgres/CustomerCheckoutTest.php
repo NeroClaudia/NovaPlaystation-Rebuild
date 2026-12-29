@@ -208,4 +208,123 @@ class CustomerCheckoutTest extends PostgresTestCase
                     )
             );
     }
+
+    public function test_customer_can_complete_checkout_after_start_minute_passes(): void
+    {
+        $customer = $this->customer();
+
+        $start = CarbonImmutable::now('Asia/Jakarta')
+            ->addDays(14)
+            ->setTime(14, 20, 0);
+
+        try {
+            $this->travelTo($start);
+
+            $response = $this->actingAs($customer)
+                ->get(route('customer.checkout', [
+                    'category' => 'PS3',
+                    'start' => $start->format('Y-m-d\TH:i'),
+                    'days' => 1,
+                    'quantity' => 1,
+                ]));
+
+            $response->assertOk();
+
+            $action = $response->inertiaProps('checkout.action');
+
+            $this->assertIsString($action);
+
+            $confirmation = $start->addMinute();
+
+            $this->travelTo($confirmation);
+
+            $before = DB::table('bookings')->count();
+
+            $this->post($action, [
+                'address' => 'Jalan Soekarno Hatta Nomor 10, Malang',
+            ])
+                ->assertSessionHasNoErrors()
+                ->assertRedirect();
+
+            $this->assertDatabaseCount(
+                'bookings',
+                $before + 1
+            );
+
+            $booking = DB::table('bookings')
+                ->where('customer_id', $customer->id)
+                ->orderByDesc('booking_id')
+                ->first();
+
+            $this->assertNotNull($booking);
+
+            $rental = DB::table('v_rental')
+                ->where('booking_id', $booking->booking_id)
+                ->first();
+
+            $this->assertNotNull($rental);
+
+            $actualStart = CarbonImmutable::parse(
+                $rental->start_time
+            )->setTimezone('Asia/Jakarta');
+
+            $actualEnd = CarbonImmutable::parse(
+                $rental->end_time
+            )->setTimezone('Asia/Jakarta');
+
+            $this->assertTrue(
+                $actualStart->equalTo($confirmation)
+            );
+
+            $this->assertTrue(
+                $actualEnd->equalTo(
+                    $confirmation->addDay()
+                )
+            );
+        } finally {
+            $this->travelBack();
+        }
+    }
+
+    public function test_expired_checkout_cannot_create_booking(): void
+    {
+        $customer = $this->customer();
+
+        $now = CarbonImmutable::now('Asia/Jakarta')
+            ->addDays(14)
+            ->startOfHour();
+
+        try {
+            $this->travelTo($now);
+
+            $response = $this->actingAs($customer)
+                ->get(route('customer.checkout', [
+                    'category' => 'PS3',
+                    'start' => $now->format('Y-m-d\TH:i'),
+                    'days' => 1,
+                    'quantity' => 1,
+                ]));
+
+            $action = $response->inertiaProps('checkout.action');
+
+            $this->assertIsString($action);
+
+            $before = DB::table('bookings')->count();
+
+            $this->travelTo(
+                $now->addMinutes(16)
+            );
+
+            $this->post($action, [
+                'address' => 'Jalan Soekarno Hatta Nomor 10, Malang',
+            ])->assertForbidden();
+
+            $this->assertDatabaseCount(
+                'bookings',
+                $before
+            );
+        } finally {
+            $this->travelBack();
+        }
+    }
 }

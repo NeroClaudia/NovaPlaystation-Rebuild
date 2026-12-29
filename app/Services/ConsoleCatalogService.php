@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\DeviceStatus;
 use App\Models\Device;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -12,7 +11,8 @@ use Illuminate\Support\Facades\Validator;
 class ConsoleCatalogService
 {
     public function __construct(
-        private readonly ConsoleAvailabilityService $availability
+        private readonly ConsoleAvailabilityService $availability,
+        private readonly RentalTimeService $time
     ) {}
 
     /**
@@ -79,12 +79,11 @@ class ConsoleCatalogService
             if ($validator->fails()) {
                 $scheduleError = $validator->errors()->first();
             } else {
-                $start = CarbonImmutable::parse(
-                    $request->string('start')->toString(),
-                    'Asia/Jakarta'
+                $start = $this->time->parse(
+                    $request->string('start')->toString()
                 );
 
-                if ($this->availability->isPastRentalTime($start)) {
+                if ($this->time->isPastRentalTime($start)) {
                     $scheduleError = 'Waktu mulai sewa sudah terlewati.';
                 } else {
                     $schedule = [
@@ -114,9 +113,8 @@ class ConsoleCatalogService
                 ->get()
                 ->pluck('price_per_day', 'category');
         } else {
-            $start = CarbonImmutable::parse(
-                $schedule['start'],
-                'Asia/Jakarta'
+            $start = $this->time->parse(
+                $schedule['start']
             );
 
             $days = $schedule['days'];
