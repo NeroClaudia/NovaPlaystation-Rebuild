@@ -6,6 +6,7 @@ use App\Enums\FulfillmentStatus;
 use App\Enums\RentalStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\ConsoleCatalogService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +16,10 @@ use stdClass;
 
 class CustomerDashboardController extends Controller
 {
-    public function __invoke(Request $request): Response
-    {
+    public function __invoke(
+        Request $request,
+        ConsoleCatalogService $catalog
+    ): Response {
         $customer = $request->user();
 
         abort_unless($customer instanceof User, 401);
@@ -26,7 +29,14 @@ class CustomerDashboardController extends Controller
                 $customer->id
             ),
 
-            'upcomingBookings' => fn () => $this->upcomingBookings($customer->id),
+            'upcomingBookings' => fn () => $this->upcomingBookings(
+                $customer->id
+            ),
+
+            'availability' => fn () => $catalog->search(
+                $request,
+                false
+            ),
         ]);
     }
 

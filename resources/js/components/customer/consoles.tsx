@@ -2,6 +2,7 @@ import AvailabilityForm, {
     type Schedule,
 } from '@/components/customer/availability-form';
 import ConsoleCard from '@/components/customer/console-card';
+import { useAvailabilitySearch } from '@/hooks/use-availability-search';
 
 const consoles = [
     {
@@ -41,9 +42,12 @@ export type CatalogProps = {
 
 export default function Consoles({
     startingPrices,
-    schedule,
+    schedule: serverSchedule,
     scheduleError,
 }: CatalogProps) {
+    const search = useAvailabilitySearch(serverSchedule);
+    const { schedule } = search;
+
     return (
         <section
             id="consoles"
@@ -63,10 +67,7 @@ export default function Consoles({
                 </p>
             </div>
 
-            <AvailabilityForm
-                schedule={schedule}
-                scheduleError={scheduleError}
-            />
+            <AvailabilityForm search={search} scheduleError={scheduleError} />
 
             <div className="grid items-start gap-6 md:grid-cols-2">
                 {consoles.map((consoleItem, index) => (
@@ -74,7 +75,9 @@ export default function Consoles({
                         key={consoleItem.model}
                         consoleItem={consoleItem}
                         startingPrice={
-                            startingPrices[consoleItem.model] ?? null
+                            search.changed || search.form.processing
+                                ? null
+                                : (startingPrices[consoleItem.model] ?? null)
                         }
                         availableUnits={
                             schedule?.units[consoleItem.model] ?? null
