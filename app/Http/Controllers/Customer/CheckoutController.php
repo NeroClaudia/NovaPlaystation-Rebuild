@@ -362,13 +362,6 @@ class CheckoutController extends Controller
         return $shipping;
     }
 
-    private function formatDate(CarbonImmutable $date): string
-    {
-        return $date
-            ->settings(['locale' => 'id'])
-            ->translatedFormat('d M Y, H:i').' WIB';
-    }
-
     private function unavailable(string $message): Response
     {
         $request = request();
